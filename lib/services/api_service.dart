@@ -26,7 +26,7 @@ class ApiService {
   // Project URL sudah terisi dari dashboard Supabase user (2026-12-08).
   // TODO: anon key isi dari Supabase Dashboard -> Settings -> API.
   static const String supabaseUrl = 'https://uqsuxoneqttzfqgpulkn.supabase.co';
-  static const String supabaseAnonKey = 'ISI-ANON-KEY-DARI-SUPABASE';
+  static const String supabaseAnonKey = 'sb_publishable_lgmLODnb4TpgzrDQrVUsjg_3RAlvMLK';
 
   static Map<String, String> get _headers => {
         'apikey': supabaseAnonKey,

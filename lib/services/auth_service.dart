@@ -1,18 +1,24 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'api_service.dart';
+
 // ============================================================================
-// LAYANAN AUTENTIKASI LOKAL (register, login, logout, sesi)
-// - Akun yang didaftarkan tersimpan PERSISTEN di HP (SharedPreferences),
-//   jadi tetap bisa dipakai login setelah aplikasi ditutup/dibuka lagi.
-// - Login bersifat WAJIB: gerbangnya ada di main.dart (AuthGate) - selama
-//   belum ada sesi aktif, pengguna hanya bisa membuka Login/Register.
-// - Tersedia 1 akun demo untuk keperluan presentasi:
-//     email: demo@sispakar.id   password: demo1234
-// CATATAN KEAMANAN: password tersimpan apa adanya (plain text) karena ini
-// aplikasi tugas kuliah yang berjalan offline. Untuk produksi, password
-// wajib di-hash dan autentikasi dilakukan di server (API + database).
+// AUTENTIKASI ONLINE VIA SUPABASE (tabel public.pengguna)
+// - Register: INSERT akun baru ke tabel pengguna di Supabase.
+// - Login: SELECT akun dari Supabase berdasarkan email, cek password.
+// - Sesi: hanya email + cache profil yang disimpan di HP (SharedPreferences)
+//   supaya aplikasi bisa memulihkan login saat dibuka lagi. Akunnya sendiri
+//   TIDAK lagi disimpan lokal - sumber kebenarannya ada di database.
+// - Akun demo tetap lokal/hardcode untuk presentasi, tidak masuk database.
+// SYARAT: jalankan database/pengguna_supabase.sql di SQL Editor Supabase,
+// dan isi anon key di api_service.dart. Tanpa itu register/login akan
+// mengembalikan pesan error koneksi.
+// CATATAN KEAMANAN (tugas): password tersimpan plain text dan policy tabel
+// ini terbuka untuk anon key, sama seperti tabel lain di project ini.
+// Untuk produksi WAJIB pakai Supabase Auth + hash password, bukan tabel ini.
 // ============================================================================
 
 class AkunPengguna {
@@ -28,6 +34,7 @@ class AkunPengguna {
     required this.password,
   });
 
+  // Format lokal (cache sesi di HP)
   Map<String, dynamic> toJson() => {
         'nama': nama,
         'email': email,
@@ -35,17 +42,26 @@ class AkunPengguna {
         'password': password,
       };
 
+  // Format database Supabase (kolom no_hp pakai underscore)
+  Map<String, dynamic> toDbJson() => {
+        'nama': nama,
+        'email': email.trim().toLowerCase(),
+        'no_hp': noHp,
+        'password': password,
+      };
+
   factory AkunPengguna.fromJson(Map<String, dynamic> j) => AkunPengguna(
         nama: j['nama'] ?? '',
         email: j['email'] ?? '',
-        noHp: j['noHp'] ?? '',
+        // Terima dua-duanya: 'noHp' dari cache lokal, 'no_hp' dari Supabase
+        noHp: j['noHp'] ?? j['no_hp'] ?? '',
         password: j['password'] ?? '',
       );
 }
 
 class AuthService {
-  static const _keyAkun = 'daftar_akun';
   static const _keySesi = 'sesi_email';
+  static const _keyCacheAkun = 'sesi_akun_json';
 
   static const akunDemo = AkunPengguna(
     nama: 'Siswa Demo',
@@ -54,73 +70,122 @@ class AuthService {
     password: 'demo1234',
   );
 
-  /// Pengguna yang sedang login (diisi saat login / sesi dipulihkan).
   static AkunPengguna? penggunaAktif;
 
-  static Future<List<AkunPengguna>> _semuaAkun() async {
-    final prefs = await SharedPreferences.getInstance();
-    final mentah = prefs.getString(_keyAkun);
-    final daftar = <AkunPengguna>[akunDemo];
-    if (mentah != null) {
-      for (final e in jsonDecode(mentah) as List) {
-        daftar.add(AkunPengguna.fromJson(e as Map<String, dynamic>));
-      }
+  static Map<String, String> get _headers => {
+        'apikey': ApiService.supabaseAnonKey,
+        'Authorization': 'Bearer ${ApiService.supabaseAnonKey}',
+        'Content-Type': 'application/json',
+      };
+
+  static Uri _uriPengguna(String email) => Uri.parse(
+        '${ApiService.supabaseUrl}/rest/v1/pengguna'
+        '?select=*&email=eq.${Uri.encodeComponent(email.trim().toLowerCase())}',
+      );
+
+  static Future<AkunPengguna?> _cariDiSupabase(String email) async {
+    final res = await http
+        .get(_uriPengguna(email), headers: _headers)
+        .timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) {
+      throw Exception('HTTP ${res.statusCode}');
     }
-    return daftar;
+    final List data = jsonDecode(res.body);
+    if (data.isEmpty) return null;
+    return AkunPengguna.fromJson(data.first as Map<String, dynamic>);
   }
 
-  /// Daftar akun. Mengembalikan pesan error, atau null kalau berhasil.
+  static Future<void> _simpanSesi(AkunPengguna akun) async {
+    penggunaAktif = akun;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keySesi, akun.email);
+    await prefs.setString(_keyCacheAkun, jsonEncode(akun.toJson()));
+  }
+
+  /// Register ke Supabase. Mengembalikan pesan error, atau null kalau berhasil.
   static Future<String?> register(AkunPengguna akun) async {
-    final semua = await _semuaAkun();
-    final emailBaru = akun.email.trim().toLowerCase();
-    final sudahAda =
-        semua.any((a) => a.email.trim().toLowerCase() == emailBaru);
-    if (sudahAda) return 'Email sudah terdaftar, silakan login';
-
-    final prefs = await SharedPreferences.getInstance();
-    final mentah = prefs.getString(_keyAkun);
-    final daftar = mentah == null
-        ? <Map<String, dynamic>>[]
-        : (jsonDecode(mentah) as List).cast<Map<String, dynamic>>();
-    daftar.add(akun.toJson());
-    await prefs.setString(_keyAkun, jsonEncode(daftar));
-    return null;
-  }
-
-  /// Login. Mengembalikan pesan error, atau null kalau berhasil
-  /// (sekaligus mengisi [penggunaAktif] dan menyimpan sesi).
-  static Future<String?> login(String email, String password) async {
-    final semua = await _semuaAkun();
-    for (final a in semua) {
-      if (a.email.trim().toLowerCase() == email.trim().toLowerCase()) {
-        if (a.password != password) return 'Password salah';
-        penggunaAktif = a;
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_keySesi, a.email);
-        return null;
-      }
+    final email = akun.email.trim().toLowerCase();
+    if (email == akunDemo.email) {
+      return 'Email sudah terdaftar, silakan login';
     }
-    return 'Email tidak terdaftar, silakan register dulu';
+    try {
+      final sudahAda = await _cariDiSupabase(email);
+      if (sudahAda != null) {
+        return 'Email sudah terdaftar, silakan login';
+      }
+      final res = await http
+          .post(
+            Uri.parse('${ApiService.supabaseUrl}/rest/v1/pengguna'),
+            headers: {..._headers, 'Prefer': 'return=minimal'},
+            body: jsonEncode(akun.toDbJson()),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode >= 300) {
+        // 409 = email unik bentrok (sudah ada yang daftar duluan)
+        if (res.statusCode == 409) {
+          return 'Email sudah terdaftar, silakan login';
+        }
+        throw Exception('HTTP ${res.statusCode}');
+      }
+      return null;
+    } catch (_) {
+      return 'Tidak bisa konek ke Supabase. Cek internet dan pastikan '
+          'anon key di api_service.dart sudah diisi dan file '
+          'pengguna_supabase.sql sudah di-Run di SQL Editor.';
+    }
   }
 
-  /// Pulihkan sesi saat aplikasi dibuka: true kalau masih ada yang login.
+  /// Login dari Supabase. Mengembalikan pesan error, atau null kalau berhasil.
+  static Future<String?> login(String email, String password) async {
+    // Akun demo: cek lokal, tidak perlu database
+    if (email.trim().toLowerCase() == akunDemo.email) {
+      if (password != akunDemo.password) return 'Password salah';
+      await _simpanSesi(akunDemo);
+      return null;
+    }
+    try {
+      final akun = await _cariDiSupabase(email);
+      if (akun == null) {
+        return 'Email tidak terdaftar, silakan register dulu';
+      }
+      if (akun.password != password) return 'Password salah';
+      await _simpanSesi(akun);
+      return null;
+    } catch (_) {
+      return 'Tidak bisa konek ke Supabase. Cek internet dan anon key-nya ya.';
+    }
+  }
+
+  /// Pulihkan sesi saat aplikasi dibuka.
   static Future<bool> pulihkanSesi() async {
     final prefs = await SharedPreferences.getInstance();
     final email = prefs.getString(_keySesi);
     if (email == null) return false;
-    final semua = await _semuaAkun();
-    for (final a in semua) {
-      if (a.email.toLowerCase() == email.toLowerCase()) {
-        penggunaAktif = a;
+    if (email.toLowerCase() == akunDemo.email) {
+      penggunaAktif = akunDemo;
+      return true;
+    }
+    try {
+      final akun = await _cariDiSupabase(email);
+      if (akun != null) {
+        penggunaAktif = akun;
         return true;
       }
+      return false;
+    } catch (_) {
+      // Offline: pakai cache profil terakhir supaya tetap bisa masuk
+      final mentah = prefs.getString(_keyCacheAkun);
+      if (mentah == null) return false;
+      penggunaAktif =
+          AkunPengguna.fromJson(jsonDecode(mentah) as Map<String, dynamic>);
+      return true;
     }
-    return false;
   }
 
   static Future<void> logout() async {
     penggunaAktif = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keySesi);
+    await prefs.remove(_keyCacheAkun);
   }
 }
