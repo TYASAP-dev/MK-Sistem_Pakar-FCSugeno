@@ -6,6 +6,7 @@ import '../logic/forward_chaining.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
+import '../utils/notifikasi.dart';
 import '../utils/validators.dart';
 import 'hasil_screen.dart';
 
@@ -82,11 +83,11 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     // Validasi SEMUA isian form dulu. Kalau ada yang salah, field-nya
     // ditandai merah oleh validator dan proses tidak dilanjutkan.
     if (!_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Masih ada isian yang belum benar, periksa yang '
-              'ditandai merah ya'),
-        ),
+      await popupGagal(
+        context,
+        judul: 'Konsultasi Gagal',
+        pesan: 'Masih ada isian yang belum benar, periksa yang '
+            'ditandai merah ya.',
       );
       return;
     }
@@ -102,9 +103,24 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     riwayatLokal.insert(0, hasil);
     // Simpan ke database lewat API kalau server Laragon sedang jalan.
     // Kalau gagal (offline), abaikan saja - hasil tetap tampil.
+    var tersimpanOnline = true;
     try {
       await ApiService.simpanHasil(hasil);
-    } catch (_) {}
+    } catch (_) {
+      tersimpanOnline = false;
+    }
+    if (!mounted) return;
+    // Popup dulu: konsultasi berhasil diproses. Ke Hasil setelah tekan OK.
+    await popupSukses(
+      context,
+      judul: 'Konsultasi Berhasil',
+      pesan: 'Rekomendasi utama: '
+              '${hasil.rekomendasiUtama?.nama ?? 'belum ada rekomendasi pasti'}.\n' +
+          (tersimpanOnline
+              ? 'Hasil kamu juga tersimpan ke database Supabase.'
+              : 'Hasil tersimpan di riwayat lokal HP ini '
+                  '(offline / belum konek ke Supabase).'),
+    );
     if (!mounted) return;
     Navigator.pushReplacement(
       context,

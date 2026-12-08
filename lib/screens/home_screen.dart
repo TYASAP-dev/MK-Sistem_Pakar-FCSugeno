@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
 import '../services/auth_service.dart';
+import '../utils/notifikasi.dart';
 import 'jurusan_screen.dart';
 import 'konsultasi_screen.dart';
 import 'login_screen.dart';
@@ -31,6 +32,13 @@ class HomeScreen extends StatelessWidget {
     );
     if (yakin != true) return;
     await AuthService.logout();
+    if (!context.mounted) return;
+    // Popup dulu: logout berhasil. Ke Login setelah user tekan OK.
+    await popupSukses(
+      context,
+      judul: 'Logout Berhasil',
+      pesan: 'Kamu sudah keluar. Sampai jumpa lagi!',
+    );
     if (!context.mounted) return;
     Navigator.pushAndRemoveUntil(
       context,

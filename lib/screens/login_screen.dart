@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../utils/notifikasi.dart';
 import '../utils/validators.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
@@ -27,10 +28,16 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() => _sedangProses = false);
     if (error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+      await popupGagal(context, judul: 'Login Gagal', pesan: error);
       return;
     }
+    // Popup dulu: login berhasil. Navigasi setelah user tekan OK.
+    await popupSukses(
+      context,
+      judul: 'Login Berhasil',
+      pesan: 'Selamat datang, ${AuthService.penggunaAktif?.nama ?? ''}!',
+    );
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const HomeScreen()),
