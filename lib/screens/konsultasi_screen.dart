@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/app_data.dart';
 import '../logic/forward_chaining.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
+import '../services/riwayat_service.dart';
 import '../utils/notifikasi.dart';
 import '../utils/validators.dart';
 import 'hasil_screen.dart';
@@ -24,7 +24,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
 
   // Nilai rapor sekarang diisi lewat kolom teks supaya bisa divalidasi
   // (wajib diisi, harus angka, rentang 0-100) - lihat validators.dart.
-  late final _mtkCtrl = TextEditingController(text: '${_input.nilaiMatematika}');
+  late final _mtkCtrl =
+      TextEditingController(text: '${_input.nilaiMatematika}');
   late final _ipaCtrl = TextEditingController(text: '${_input.nilaiIpa}');
   late final _ipsCtrl = TextEditingController(text: '${_input.nilaiIps}');
   late final _bIndoCtrl =
@@ -100,7 +101,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     _input.nilaiInformatika = int.parse(_infoCtrl.text);
     _input.nilaiSeni = int.parse(_seniCtrl.text);
     final hasil = jalankanForwardChaining(_input);
-    riwayatLokal.insert(0, hasil);
+    // Simpan persisten per akun (bukan lagi cuma di memori).
+    await RiwayatService.simpan(hasil);
     // Simpan ke database lewat API kalau server Laragon sedang jalan.
     // Kalau gagal (offline), abaikan saja - hasil tetap tampil.
     var tersimpanOnline = true;
@@ -136,92 +138,88 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextFormField(
-            controller: _namaCtrl,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Nama Siswa',
-              border: OutlineInputBorder(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextFormField(
+              controller: _namaCtrl,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Nama Siswa',
+                border: OutlineInputBorder(),
+              ),
+              validator: Validators.nama,
             ),
-            validator: Validators.nama,
-          ),
-          const SizedBox(height: 20),
-          Text('Nilai Rapor (0-100)',
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          _fieldNilai('Matematika', _mtkCtrl),
-          _fieldNilai('IPA', _ipaCtrl),
-          _fieldNilai('IPS', _ipsCtrl),
-          _fieldNilai('Bahasa Indonesia', _bIndoCtrl),
-          _fieldNilai('Bahasa Inggris', _bIngCtrl),
-          _fieldNilai('Informatika', _infoCtrl),
-          _fieldNilai('Seni / Prakarya', _seniCtrl),
-          const SizedBox(height: 12),
-          Text('Minat (1 = rendah, 5 = tinggi)',
-              style: Theme.of(context).textTheme.titleMedium),
-          _sliderMinat('Minat belajar teori', _input.minatTeori,
-              (v) => _input.minatTeori = v),
-          _sliderMinat('Minat praktik langsung', _input.minatPraktik,
-              (v) => _input.minatPraktik = v),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            value: _input.mapelFavorit,
-            decoration: const InputDecoration(
-                labelText: 'Mata pelajaran favorit',
-                border: OutlineInputBorder()),
-            items: const [
-              'Matematika',
-              'IPA',
-              'IPS / Ekonomi',
-              'Bahasa Indonesia',
-              'Bahasa Inggris',
-              'Informatika',
-              'Seni / Prakarya',
-            ]
-                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                .toList(),
-            onChanged: (v) => setState(() => _input.mapelFavorit = v!),
-            validator: Validators.wajibPilih,
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            value: _input.hobi,
-            decoration: const InputDecoration(
-                labelText: 'Hobi / kegiatan yang paling disukai',
-                border: OutlineInputBorder()),
-            items: const [
-              'Teknis / ngoprek',
-              'Diskusi / membaca',
-              'Menggambar / desain',
-              'Menghitung / jualan',
-              'Olahraga / kegiatan fisik',
-            ]
-                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                .toList(),
-            onChanged: (v) => setState(() => _input.hobi = v!),
-            validator: Validators.wajibPilih,
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            value: _input.orientasi,
-            decoration: const InputDecoration(
-                labelText: 'Rencana setelah lulus',
-                border: OutlineInputBorder()),
-            items: const ['Kuliah dulu', 'Langsung kerja', 'Belum tahu']
-                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                .toList(),
-            onChanged: (v) => setState(() => _input.orientasi = v!),
-            validator: Validators.wajibPilih,
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            icon: const Icon(Icons.psychology),
-            label: const Text('Proses dengan Forward Chaining'),
-            onPressed: _proses,
-          ),
-        ],
+            const SizedBox(height: 20),
+            Text('Nilai Rapor (0-100)',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            _fieldNilai('Matematika', _mtkCtrl),
+            _fieldNilai('IPA', _ipaCtrl),
+            _fieldNilai('IPS', _ipsCtrl),
+            _fieldNilai('Bahasa Indonesia', _bIndoCtrl),
+            _fieldNilai('Bahasa Inggris', _bIngCtrl),
+            _fieldNilai('Informatika', _infoCtrl),
+            _fieldNilai('Seni / Prakarya', _seniCtrl),
+            const SizedBox(height: 12),
+            Text('Minat (1 = rendah, 5 = tinggi)',
+                style: Theme.of(context).textTheme.titleMedium),
+            _sliderMinat('Minat belajar teori', _input.minatTeori,
+                (v) => _input.minatTeori = v),
+            _sliderMinat('Minat praktik langsung', _input.minatPraktik,
+                (v) => _input.minatPraktik = v),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _input.mapelFavorit,
+              decoration: const InputDecoration(
+                  labelText: 'Mata pelajaran favorit',
+                  border: OutlineInputBorder()),
+              items: const [
+                'Matematika',
+                'IPA',
+                'IPS / Ekonomi',
+                'Bahasa Indonesia',
+                'Bahasa Inggris',
+                'Informatika',
+                'Seni / Prakarya',
+              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              onChanged: (v) => setState(() => _input.mapelFavorit = v!),
+              validator: Validators.wajibPilih,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _input.hobi,
+              decoration: const InputDecoration(
+                  labelText: 'Hobi / kegiatan yang paling disukai',
+                  border: OutlineInputBorder()),
+              items: const [
+                'Teknis / ngoprek',
+                'Diskusi / membaca',
+                'Menggambar / desain',
+                'Menghitung / jualan',
+                'Olahraga / kegiatan fisik',
+              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              onChanged: (v) => setState(() => _input.hobi = v!),
+              validator: Validators.wajibPilih,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _input.orientasi,
+              decoration: const InputDecoration(
+                  labelText: 'Rencana setelah lulus',
+                  border: OutlineInputBorder()),
+              items: const ['Kuliah dulu', 'Langsung kerja', 'Belum tahu']
+                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                  .toList(),
+              onChanged: (v) => setState(() => _input.orientasi = v!),
+              validator: Validators.wajibPilih,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              icon: const Icon(Icons.psychology),
+              label: const Text('Proses dengan Forward Chaining'),
+              onPressed: _proses,
+            ),
+          ],
         ),
       ),
     );
