@@ -201,7 +201,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
             children: [
-              const Row(
+              Row(
                 children: [
                   Expanded(
                     child: Column(
@@ -210,7 +210,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                         Text(
                           'Analisis nilai dan minatmu',
                           style: TextStyle(
-                            color: WarnaAplikasi.teksKedua,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 12,
                           ),
                         ),
@@ -220,7 +221,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                           style: TextStyle(
                             fontSize: 23,
                             fontWeight: FontWeight.w900,
-                            color: WarnaAplikasi.teksUtama,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -418,17 +419,17 @@ class _JudulKartu extends StatelessWidget {
             children: [
               Text(
                 judul,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
-                  color: WarnaAplikasi.teksUtama,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: 3),
               Text(
                 keterangan,
-                style: const TextStyle(
-                  color: WarnaAplikasi.teksKedua,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 12,
                   height: 1.45,
                 ),

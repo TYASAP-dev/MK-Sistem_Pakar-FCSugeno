@@ -58,9 +58,9 @@ class KartuPutih extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: WarnaAplikasi.garis),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF1F2D50).withValues(alpha: 0.06),
@@ -187,7 +187,7 @@ class ChipInfo extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: gelap ? WarnaAplikasi.teksUtama : const Color(0xFFEEF2FF),
+        color: gelap ? const Color(0xFF172033) : const Color(0xFFEEF2FF),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
@@ -415,17 +415,17 @@ class BarisMenu extends StatelessWidget {
                 children: [
                   Text(
                     judul,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
-                      color: WarnaAplikasi.teksUtama,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
                     keterangan,
-                    style: const TextStyle(
-                      color: WarnaAplikasi.teksKedua,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 12,
                     ),
                   ),

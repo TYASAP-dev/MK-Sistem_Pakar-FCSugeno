@@ -198,14 +198,15 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                 penandaMuatUlang: _penandaFoto,
               ),
             ),
-            const SizedBox(height: 15),
+            SizedBox(height: 15),
             if (_demo)
-              const Center(
+              Center(
                 child: Text(
                   'Akun demo tidak bisa mengubah profil '
                   'atau foto profil.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: WarnaAplikasi.teksKedua),
+                  style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               )
             else ...[
@@ -217,7 +218,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                     _sedangProses ? 'Memproses...' : 'Pilih Foto dari Galeri',
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: WarnaAplikasi.teksUtama,
+                    backgroundColor: WarnaAplikasi.ungu,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 18, vertical: 13),
                     shape: RoundedRectangleBorder(
@@ -248,12 +249,12 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Data akun',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
-                      color: WarnaAplikasi.teksUtama,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -265,8 +266,8 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                         : 'Nama, email, dan nomor HP bisa kamu ganti '
                             'di sini. Email harus menggunakan '
                             '@gmail.com.',
-                    style: const TextStyle(
-                      color: WarnaAplikasi.teksKedua,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       height: 1.55,
                     ),
                   ),
@@ -330,8 +331,8 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                               'diam JPG, JPEG, PNG, atau WEBP; aplikasi '
                               'memotongnya jadi persegi 1:1 dan '
                               'mengompresnya maks 1 MB.',
-                      style: const TextStyle(
-                        color: WarnaAplikasi.teksKedua,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         height: 1.55,
                       ),
                     ),

@@ -202,11 +202,11 @@ class _NavBarMelayang extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 72,
-      padding: const EdgeInsets.all(8),
+      padding: EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.96),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: WarnaAplikasi.garis),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF1F2D50).withValues(alpha: 0.16),
@@ -263,7 +263,9 @@ class _TombolNav extends StatelessWidget {
               Icon(
                 ikon,
                 size: 21,
-                color: aktif ? Colors.white : const Color(0xFF7A8699),
+                color: aktif
+                    ? Colors.white
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(height: 4),
               Text(
@@ -271,7 +273,9 @@ class _TombolNav extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
-                  color: aktif ? Colors.white : const Color(0xFF7A8699),
+                  color: aktif
+                      ? Colors.white
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

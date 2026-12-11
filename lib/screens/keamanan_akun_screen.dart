@@ -41,23 +41,23 @@ class KeamananAkunScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Status akun',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
-                          color: WarnaAplikasi.teksUtama,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4),
                       Text(
                         akunDemo
                             ? 'Akun demo lokal untuk presentasi, tidak '
                                 'tersimpan di database.'
                             : 'Terhubung ke Supabase sebagai '
                                 '${pengguna?.email ?? ''}.',
-                        style: const TextStyle(
-                          color: WarnaAplikasi.teksKedua,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           height: 1.5,
                         ),
                       ),
@@ -73,12 +73,12 @@ class KeamananAkunScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Yang sudah berjalan',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
-                    color: WarnaAplikasi.teksUtama,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -109,7 +109,7 @@ class KeamananAkunScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const KartuPutih(
+          KartuPutih(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -128,7 +128,7 @@ class KeamananAkunScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
-                          color: WarnaAplikasi.teksUtama,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       SizedBox(height: 5),
@@ -137,7 +137,7 @@ class KeamananAkunScreen extends StatelessWidget {
                         'ganti kata sandi di database. Halaman ini sengaja '
                         'tidak menampilkan form yang seolah-olah berhasil.',
                         style: TextStyle(
-                          color: WarnaAplikasi.teksKedua,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           height: 1.55,
                         ),
                       ),
@@ -174,12 +174,12 @@ class _PoinKeamanan extends StatelessWidget {
             ),
             child: const Icon(Icons.check, color: Colors.white, size: 15),
           ),
-          const SizedBox(width: 11),
+          SizedBox(width: 11),
           Expanded(
             child: Text(
               teks,
-              style: const TextStyle(
-                color: WarnaAplikasi.teksKedua,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 height: 1.55,
               ),
             ),

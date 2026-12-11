@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/riwayat_service.dart';
+import '../services/tema_service.dart';
 import '../utils/tema_aplikasi.dart';
 import '../widgets/komponen_ui.dart';
 
@@ -64,30 +65,59 @@ class HomeScreen extends StatelessWidget {
                       onTap: () => onPindahTab?.call(4),
                       child: const AvatarProfil(ukuran: 54),
                     ),
-                    const SizedBox(width: 13),
+                    SizedBox(width: 13),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             _sapaan(),
-                            style: const TextStyle(
-                              color: WarnaAplikasi.teksKedua,
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                               fontSize: 12,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2),
                           Text(
                             pengguna?.nama ?? 'Pengguna',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
-                              color: WarnaAplikasi.teksUtama,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                    // Pintasan tema di posisi bekas ikon orang:
+                    // hanya Terang <-> Gelap. Pilihan 3 mode
+                    // (termasuk Ikuti Sistem) ada di Profil.
+                    IconButton(
+                      onPressed: () => TemaService.toggleTerangGelap(
+                        Theme.of(context).brightness,
+                      ),
+                      icon: Icon(
+                        Theme.of(context).brightness == Brightness.dark
+                            ? Icons.light_mode_outlined
+                            : Icons.dark_mode_outlined,
+                      ),
+                      tooltip: Theme.of(context).brightness == Brightness.dark
+                          ? 'Ganti ke tema terang'
+                          : 'Ganti ke tema gelap',
+                      style: IconButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.onSurface,
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                     ),
                   ],
@@ -107,13 +137,13 @@ class HomeScreen extends StatelessWidget {
                     onLihat: () => onTampilkanHasil?.call(terakhir),
                     onKonsultasiLagi: () => onPindahTab?.call(2),
                   ),
-                const SizedBox(height: 24),
-                const Text(
+                SizedBox(height: 24),
+                Text(
                   'Mau mulai dari mana?',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
-                    color: WarnaAplikasi.teksUtama,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 13),
@@ -361,24 +391,24 @@ class _MenuDashboard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           IkonKotak(ikon: ikon, warnaLatar: warnaLatar, warnaIkon: warnaIkon),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
             judul,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w900,
-              color: WarnaAplikasi.teksUtama,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(
             keterangan,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: WarnaAplikasi.teksKedua,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,
               height: 1.45,
             ),
@@ -408,7 +438,7 @@ class _KartuProfilKekuatan extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Expanded(
                 child: Text(
@@ -416,20 +446,20 @@ class _KartuProfilKekuatan extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
-                    color: WarnaAplikasi.teksUtama,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
               ChipInfo('Forward Chaining'),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           if (kekuatan.isEmpty)
-            const Text(
+            Text(
               'Belum ada fakta kekuatan yang terbentuk dari konsultasi '
               'terakhir. Lengkapi nilai dan minatmu, lalu konsultasi lagi.',
               style: TextStyle(
-                color: WarnaAplikasi.teksKedua,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 height: 1.55,
               ),
             )

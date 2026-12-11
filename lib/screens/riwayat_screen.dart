@@ -75,7 +75,7 @@ class RiwayatScreen extends StatelessWidget {
               padding:
                   EdgeInsets.fromLTRB(20, 22, 20, sebagaiHalaman ? 30 : 110),
               children: [
-                const Row(
+                Row(
                   children: [
                     Expanded(
                       child: Column(
@@ -84,7 +84,9 @@ class RiwayatScreen extends StatelessWidget {
                           Text(
                             'Tersimpan per akun',
                             style: TextStyle(
-                              color: WarnaAplikasi.teksKedua,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                               fontSize: 12,
                             ),
                           ),
@@ -94,7 +96,7 @@ class RiwayatScreen extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 23,
                               fontWeight: FontWeight.w900,
-                              color: WarnaAplikasi.teksUtama,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -118,7 +120,7 @@ class RiwayatScreen extends StatelessWidget {
                           warnaIkon: WarnaAplikasi.pink,
                           ukuran: 56,
                         ),
-                        const SizedBox(height: 14),
+                        SizedBox(height: 14),
                         Text(
                           AuthService.apakahDemo
                               ? 'Akun demo tidak menyimpan riwayat'
@@ -126,7 +128,7 @@ class RiwayatScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
-                            color: WarnaAplikasi.teksUtama,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -140,7 +142,8 @@ class RiwayatScreen extends StatelessWidget {
                                   'dan tidak hilang setelah logout.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: WarnaAplikasi.teksKedua,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.55,
                           ),
                         ),
@@ -258,19 +261,19 @@ class _KartuRiwayat extends StatelessWidget {
               children: [
                 Text(
                   utama?.nama ?? 'Belum ada rekomendasi pasti',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    color: WarnaAplikasi.teksUtama,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   hasil.alternatif.isEmpty
                       ? waktuTeks
                       : '$waktuTeks • Alternatif: '
                           '${hasil.alternatif.map((j) => j.kode).join(', ')}',
-                  style: const TextStyle(
-                    color: WarnaAplikasi.teksKedua,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),

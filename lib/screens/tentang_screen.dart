@@ -49,14 +49,14 @@ class TentangScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 18),
                   child: Text(
                     'Anggota kelompok',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
-                      color: WarnaAplikasi.teksUtama,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -69,14 +69,16 @@ class TentangScreen extends StatelessWidget {
                     keterangan: 'Anggota ${i + 1}',
                   ),
                   if (i < anggotaKelompok.length - 1)
-                    const Divider(height: 1, color: WarnaAplikasi.garis),
+                    Divider(
+                        height: 1,
+                        color: Theme.of(context).colorScheme.outlineVariant),
                 ],
                 const SizedBox(height: 6),
               ],
             ),
           ),
           const SizedBox(height: 14),
-          const KartuPutih(
+          KartuPutih(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -85,7 +87,7 @@ class TentangScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
-                    color: WarnaAplikasi.teksUtama,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 SizedBox(height: 8),
@@ -97,7 +99,7 @@ class TentangScreen extends StatelessWidget {
                   'API dan fungsi RPC, sedangkan riwayat lokal per akun '
                   'tersimpan persisten di HP.',
                   style: TextStyle(
-                    color: WarnaAplikasi.teksKedua,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.6,
                   ),
                 ),

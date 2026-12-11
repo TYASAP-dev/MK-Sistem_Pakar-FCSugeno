@@ -1,28 +1,38 @@
 import 'package:flutter/material.dart';
 
 import 'screens/splash_screen.dart';
+import 'services/tema_service.dart';
 import 'utils/tema_aplikasi.dart';
 
 // ============================================================================
 // TITIK MASUK APLIKASI
-// Tema mengikuti mockup UI (gradasi biru-ungu-pink), layar pertama
-// SplashScreen yang memulihkan sesi lalu mengarahkan ke shell utama
-// atau Login.
+// Mode tema (Terang/Gelap/Ikuti Sistem) dimuat dari SharedPreferences
+// sebelum aplikasi jalan, lalu MaterialApp mendengarkan TemaService
+// supaya tema langsung berubah tanpa restart.
 // Tujuan file: lib/main.dart (menimpa yang lama)
 // ============================================================================
 
-void main() => runApp(const SistemPakarApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await TemaService.muat();
+  runApp(const SistemPakarApp());
+}
 
 class SistemPakarApp extends StatelessWidget {
   const SistemPakarApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sistem Pakar Pilih Jurusan',
-      debugShowCheckedModeBanner: false,
-      theme: buatTemaAplikasi(),
-      home: const SplashScreen(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: TemaService.mode,
+      builder: (context, modeTema, _) => MaterialApp(
+        title: 'Sistem Pakar Pilih Jurusan',
+        debugShowCheckedModeBanner: false,
+        theme: buatTemaAplikasi(),
+        darkTheme: buatTemaAplikasiGelap(),
+        themeMode: modeTema,
+        home: const SplashScreen(),
+      ),
     );
   }
 }

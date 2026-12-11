@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
 import '../services/riwayat_service.dart';
-import '../utils/notifikasi.dart';
+import '../services/tema_service.dart';
 import '../utils/tema_aplikasi.dart';
 import '../widgets/komponen_ui.dart';
 import 'edit_profil_screen.dart';
 import 'keamanan_akun_screen.dart';
 import 'login_screen.dart';
 import 'riwayat_screen.dart';
+import 'tema_screen.dart';
 import 'tentang_screen.dart';
 
 // ============================================================================
@@ -92,14 +93,14 @@ class _ProfilScreenState extends State<ProfilScreen> {
                     penandaMuatUlang: _penandaFoto,
                   ),
                 ),
-                const SizedBox(height: 15),
+                SizedBox(height: 15),
                 Text(
                   pengguna?.nama ?? 'Pengguna',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.w900,
-                    color: WarnaAplikasi.teksUtama,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -134,7 +135,9 @@ class _ProfilScreenState extends State<ProfilScreen> {
                         keterangan: 'Ganti foto profil dan lihat data akun',
                         onTap: _bukaEditProfil,
                       ),
-                      const Divider(height: 1, color: WarnaAplikasi.garis),
+                      Divider(
+                          height: 1,
+                          color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.history,
                         warnaLatar: const Color(0xFFFCE7F3),
@@ -159,7 +162,26 @@ class _ProfilScreenState extends State<ProfilScreen> {
                           ),
                         ),
                       ),
-                      const Divider(height: 1, color: WarnaAplikasi.garis),
+                      Divider(
+                          height: 1,
+                          color: Theme.of(context).colorScheme.outlineVariant),
+                      BarisMenu(
+                        ikon: Icons.brightness_6_outlined,
+                        warnaLatar: const Color(0xFFEDE9FE),
+                        warnaIkon: WarnaAplikasi.ungu,
+                        judul: 'Tema Aplikasi',
+                        keterangan: 'Mode aktif: '
+                            '${TemaService.labelModeAktif}',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const TemaScreen(),
+                          ),
+                        ),
+                      ),
+                      Divider(
+                          height: 1,
+                          color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.shield_outlined,
                         warnaLatar: const Color(0xFFEDE9FE),
@@ -173,7 +195,9 @@ class _ProfilScreenState extends State<ProfilScreen> {
                           ),
                         ),
                       ),
-                      const Divider(height: 1, color: WarnaAplikasi.garis),
+                      Divider(
+                          height: 1,
+                          color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.groups_outlined,
                         warnaLatar: const Color(0xFFFEF3C7),
@@ -187,7 +211,9 @@ class _ProfilScreenState extends State<ProfilScreen> {
                           ),
                         ),
                       ),
-                      const Divider(height: 1, color: WarnaAplikasi.garis),
+                      Divider(
+                          height: 1,
+                          color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.logout,
                         warnaLatar: const Color(0xFFCCFBF1),
@@ -223,18 +249,18 @@ class _Statistik extends StatelessWidget {
             nilai,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w900,
-              color: WarnaAplikasi.teksUtama,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: 3),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: WarnaAplikasi.teksKedua,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 11,
             ),
           ),

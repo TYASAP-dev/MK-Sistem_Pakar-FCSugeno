@@ -123,7 +123,7 @@ class HasilScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(
+                          Row(
                             children: [
                               IkonKotak(
                                 ikon: Icons.info_outline,
@@ -137,14 +137,15 @@ class HasilScreen extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w900,
-                                    color: WarnaAplikasi.teksUtama,
+                                    color:
+                                        Theme.of(context).colorScheme.onSurface,
                                   ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 13),
-                          const Text(
+                          Text(
                             'Belum ada aturan yang terpenuhi penuh, jadi '
                             'sistem belum bisa memberikan rekomendasi pasti. '
                             'Coba konsultasi lagi dengan melengkapi nilai '
@@ -152,7 +153,9 @@ class HasilScreen extends StatelessWidget {
                             'misalnya nilai mata pelajaran terkuatmu dan '
                             'skor minat teori/praktiknya.',
                             style: TextStyle(
-                              color: WarnaAplikasi.teksKedua,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                               height: 1.6,
                             ),
                           ),
@@ -165,27 +168,31 @@ class HasilScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Kenapa jurusan ini?',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
-                              color: WarnaAplikasi.teksUtama,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 7),
+                          SizedBox(height: 7),
                           Text(
                             utama.deskripsi,
-                            style: const TextStyle(
-                              color: WarnaAplikasi.teksKedua,
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                               height: 1.6,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10),
                           Text(
                             'Prospek: ${utama.prospek}',
-                            style: const TextStyle(
-                              color: WarnaAplikasi.teksKedua,
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                               height: 1.6,
                             ),
                           ),
@@ -214,12 +221,12 @@ class HasilScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Alternatif lain',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
-                              color: WarnaAplikasi.teksUtama,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           for (final j in hasil.alternatif)
@@ -240,29 +247,32 @@ class HasilScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Jejak penalaran Forward Chaining',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: WarnaAplikasi.teksUtama,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        const Text(
+                        SizedBox(height: 6),
+                        Text(
                           'Aturan yang terpicu, berurutan dari fakta awal '
                           'sampai kesimpulan jurusan.',
                           style: TextStyle(
-                            color: WarnaAplikasi.teksKedua,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.55,
                           ),
                         ),
                         if (hasil.aturanTerpicu.isEmpty) ...[
-                          const SizedBox(height: 12),
-                          const Text(
+                          SizedBox(height: 12),
+                          Text(
                             'Belum ada aturan yang terpicu pada konsultasi ini.',
                             style: TextStyle(
-                              color: WarnaAplikasi.teksKedua,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                           ),
                         ] else
@@ -282,17 +292,21 @@ class HasilScreen extends StatelessWidget {
                                         Text(
                                           'IF ${a.premis.join(' AND ')} '
                                           'THEN ${a.kesimpulan}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontWeight: FontWeight.w800,
                                             fontSize: 12,
-                                            color: WarnaAplikasi.teksUtama,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface,
                                           ),
                                         ),
-                                        const SizedBox(height: 3),
+                                        SizedBox(height: 3),
                                         Text(
                                           a.penjelasan,
-                                          style: const TextStyle(
-                                            color: WarnaAplikasi.teksKedua,
+                                          style: TextStyle(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
                                             fontSize: 12,
                                             height: 1.5,
                                           ),
@@ -311,20 +325,22 @@ class HasilScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Fakta akhir',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: WarnaAplikasi.teksUtama,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         if (hasil.faktaAkhir.isEmpty)
-                          const Text(
+                          Text(
                             'Tidak ada fakta yang terbentuk.',
                             style: TextStyle(
-                              color: WarnaAplikasi.teksKedua,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                           )
                         else

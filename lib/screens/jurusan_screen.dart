@@ -84,19 +84,21 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
+          padding: EdgeInsets.fromLTRB(20, 22, 20, 110),
           children: [
-            const Text(
+            Text(
               'Jelajahi pilihan',
-              style: TextStyle(color: WarnaAplikasi.teksKedua, fontSize: 12),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12),
             ),
-            const SizedBox(height: 3),
-            const Text(
+            SizedBox(height: 3),
+            Text(
               'Jurusan SMA & SMK',
               style: TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.w900,
-                color: WarnaAplikasi.teksUtama,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),
@@ -116,7 +118,7 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
                     label: Text(filter),
                     selected: _filterJalur == filter,
                     onSelected: (_) => setState(() => _filterJalur = filter),
-                    selectedColor: WarnaAplikasi.teksUtama,
+                    selectedColor: WarnaAplikasi.ungu,
                     labelStyle: TextStyle(
                       color: _filterJalur == filter
                           ? Colors.white
@@ -127,14 +129,14 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (daftar.isEmpty)
-              const KartuPutih(
+              KartuPutih(
                 child: Text(
                   'Tidak ada jurusan yang cocok dengan filter dan '
                   'kata kunci itu. Coba kata kunci lain ya.',
                   style: TextStyle(
-                    color: WarnaAplikasi.teksKedua,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.55,
                   ),
                 ),
@@ -160,16 +162,18 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
                           children: [
                             Text(
                               j.nama,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w900,
-                                color: WarnaAplikasi.teksUtama,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4),
                             Text(
                               j.rumpun,
-                              style: const TextStyle(
-                                color: WarnaAplikasi.teksKedua,
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                                 fontSize: 12,
                               ),
                             ),
@@ -262,19 +266,20 @@ class DetailJurusanScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Prospek setelah lulus',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: WarnaAplikasi.teksUtama,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 7),
+                        SizedBox(height: 7),
                         Text(
                           jurusan.prospek,
-                          style: const TextStyle(
-                            color: WarnaAplikasi.teksKedua,
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.6,
                           ),
                         ),
@@ -296,19 +301,20 @@ class DetailJurusanScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Tentang jurusan ini',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: WarnaAplikasi.teksUtama,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 7),
+                        SizedBox(height: 7),
                         Text(
                           jurusan.deskripsi,
-                          style: const TextStyle(
-                            color: WarnaAplikasi.teksKedua,
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.6,
                           ),
                         ),

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../services/auth_service.dart';
 import '../utils/notifikasi.dart';
-import '../utils/tema_aplikasi.dart';
 import '../utils/validators.dart';
 import '../widgets/komponen_ui.dart';
 import 'shell_utama_screen.dart';
@@ -303,22 +302,24 @@ class _SyaratSandi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 3),
+      padding: EdgeInsets.only(left: 4, bottom: 3),
       child: Row(
         children: [
           Icon(
             terpenuhi ? Icons.check_circle : Icons.circle_outlined,
             size: 16,
-            color:
-                terpenuhi ? const Color(0xFF22C55E) : WarnaAplikasi.teksKedua,
+            color: terpenuhi
+                ? Color(0xFF22C55E)
+                : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(width: 7),
+          SizedBox(width: 7),
           Text(
             teks,
             style: TextStyle(
               fontSize: 12,
-              color:
-                  terpenuhi ? const Color(0xFF15803D) : WarnaAplikasi.teksKedua,
+              color: terpenuhi
+                  ? Color(0xFF15803D)
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

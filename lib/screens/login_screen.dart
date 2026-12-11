@@ -121,11 +121,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      const Text(
+                      SizedBox(height: 5),
+                      Text(
                         'Masuk untuk melanjutkan konsultasi dan melihat '
                         'riwayat rekomendasi kamu.',
-                        style: TextStyle(color: Color(0xFF667085), height: 1.5),
+                        style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            height: 1.5),
                       ),
                       const SizedBox(height: 18),
                       TextFormField(

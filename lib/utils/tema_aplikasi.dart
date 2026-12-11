@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 // ============================================================================
 // TEMA APLIKASI (hasil implementasi mockup UI)
 // Gradasi utama biru -> ungu -> pink, latar abu kebiruan terang,
-// kartu putih radius besar. Semua layar memakai warna dari sini supaya
+// kartu putih radius besar. Warna teks/kartu/garis di layar diambil
+// dari Theme colorScheme supaya mode gelap ikut berubah; aksen dan
+// gradasi tetap dari sini supaya
 // tampilannya konsisten dan gampang diubah di satu tempat.
 // Tujuan file: lib/utils/tema_aplikasi.dart
 // ============================================================================
@@ -43,6 +45,9 @@ ThemeData buatTemaAplikasi() {
     primary: WarnaAplikasi.ungu,
     secondary: WarnaAplikasi.biru,
     surface: Colors.white,
+    onSurface: WarnaAplikasi.teksUtama,
+    onSurfaceVariant: WarnaAplikasi.teksKedua,
+    outlineVariant: WarnaAplikasi.garis,
   );
   return ThemeData(
     colorScheme: skema,
@@ -99,6 +104,99 @@ ThemeData buatTemaAplikasi() {
       ),
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    ),
+  );
+}
+
+/// Tema gelap: latar biru sangat gelap, kartu biru-abu gelap,
+/// teks terang. Gradasi biru-ungu-pink tetap sama.
+ThemeData buatTemaAplikasiGelap() {
+  const latarGelap = Color(0xFF0F172A);
+  const kartuGelap = Color(0xFF1E293B);
+  const teksUtamaGelap = Color(0xFFF1F5F9);
+  const teksKeduaGelap = Color(0xFFA8B3C7);
+  const garisGelap = Color(0xFF334155);
+  final skema = ColorScheme.fromSeed(
+    seedColor: WarnaAplikasi.ungu,
+    brightness: Brightness.dark,
+    primary: const Color(0xFFA78BFA),
+    secondary: const Color(0xFF60A5FA),
+    surface: kartuGelap,
+    onSurface: teksUtamaGelap,
+    onSurfaceVariant: teksKeduaGelap,
+    outlineVariant: garisGelap,
+  );
+  return ThemeData(
+    colorScheme: skema,
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: latarGelap,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: latarGelap,
+      foregroundColor: teksUtamaGelap,
+      elevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        color: teksUtamaGelap,
+        fontSize: 20,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: kartuGelap,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: garisGelap),
+      ),
+      margin: EdgeInsets.zero,
+    ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: kartuGelap,
+      titleTextStyle: TextStyle(
+        color: teksUtamaGelap,
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+      ),
+      contentTextStyle: TextStyle(color: teksKeduaGelap, height: 1.5),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0xFF16213A),
+      hintStyle: const TextStyle(color: Color(0xFF7C8DA6)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: garisGelap),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: garisGelap),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Color(0xFFA78BFA), width: 1.6),
+      ),
+      labelStyle: const TextStyle(color: teksKeduaGelap),
+    ),
+    sliderTheme: const SliderThemeData(
+      activeTrackColor: Color(0xFFA78BFA),
+      thumbColor: Color(0xFFA78BFA),
+      inactiveTrackColor: Color(0xFF334155),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: const Color(0xFF2A3550),
+      labelStyle: const TextStyle(
+        color: Color(0xFFC4B5FD),
+        fontWeight: FontWeight.w700,
+        fontSize: 12,
+      ),
+      side: BorderSide.none,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    ),
+    dividerTheme: const DividerThemeData(color: garisGelap),
+    listTileTheme: const ListTileThemeData(
+      textColor: teksUtamaGelap,
+      iconColor: teksKeduaGelap,
     ),
   );
 }
