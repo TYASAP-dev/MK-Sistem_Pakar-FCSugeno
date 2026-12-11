@@ -73,9 +73,7 @@ class HomeScreen extends StatelessWidget {
                           Text(
                             _sapaan(),
                             style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                               fontSize: 12,
                             ),
                           ),
@@ -105,15 +103,18 @@ class HomeScreen extends StatelessWidget {
                             ? Icons.light_mode_outlined
                             : Icons.dark_mode_outlined,
                       ),
-                      tooltip: Theme.of(context).brightness == Brightness.dark
+                      tooltip: Theme.of(context).brightness ==
+                              Brightness.dark
                           ? 'Ganti ke tema terang'
                           : 'Ganti ke tema gelap',
                       style: IconButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.surface,
                         foregroundColor:
                             Theme.of(context).colorScheme.onSurface,
                         side: BorderSide(
-                          color: Theme.of(context).colorScheme.outlineVariant,
+                          color:
+                              Theme.of(context).colorScheme.outlineVariant,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
