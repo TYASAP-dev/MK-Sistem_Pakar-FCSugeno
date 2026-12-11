@@ -107,7 +107,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     // Kalau gagal (offline), abaikan saja - hasil tetap tampil.
     var tersimpanOnline = true;
     try {
-      await ApiService.simpanHasil(hasil);
+      await ApiService.simpanHasil(hasil,
+          penggunaId: AuthService.penggunaAktif?.id);
     } catch (_) {
       tersimpanOnline = false;
     }

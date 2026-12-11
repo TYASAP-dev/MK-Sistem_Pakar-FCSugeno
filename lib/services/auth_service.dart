@@ -6,56 +6,52 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_service.dart';
 
 // ============================================================================
-// AUTENTIKASI ONLINE VIA SUPABASE (tabel public.pengguna)
-// - Register: INSERT akun baru ke tabel pengguna di Supabase.
-// - Login: SELECT akun dari Supabase berdasarkan email, cek password.
-// - Sesi: hanya email + cache profil yang disimpan di HP (SharedPreferences)
-//   supaya aplikasi bisa memulihkan login saat dibuka lagi. Akunnya sendiri
-//   TIDAK lagi disimpan lokal - sumber kebenarannya ada di database.
+// AUTENTIKASI VIA SUPABASE RPC (nama DB bahasa Indonesia)
+// - Register: POST /rest/v1/rpc/registrasi_akun_pengguna
+// - Login:    POST /rest/v1/rpc/login_akun_pengguna
+// Tabel public.akun_pengguna TIDAK bisa lagi dibaca/ditulis langsung pakai
+// publishable key, dan password di database hanya berupa hash bcrypt.
+// Aplikasi tidak pernah menerima password/hash dari server, dan password
+// juga tidak disimpan di HP: cache sesi hanya berisi profil (id, nama,
+// email, no_hp).
 // - Akun demo tetap lokal/hardcode untuk presentasi, tidak masuk database.
-// SYARAT: jalankan database/pengguna_supabase.sql di SQL Editor Supabase,
-// dan isi anon key di api_service.dart. Tanpa itu register/login akan
-// mengembalikan pesan error koneksi.
-// CATATAN KEAMANAN (tugas): password tersimpan plain text dan policy tabel
-// ini terbuka untuk anon key, sama seperti tabel lain di project ini.
-// Untuk produksi WAJIB pakai Supabase Auth + hash password, bukan tabel ini.
+// SYARAT: jalankan migrasi database sampai
+// 04_nama_database_bahasa_indonesia.sql di SQL Editor Supabase
+// sebelum memakai file ini.
 // ============================================================================
 
 class AkunPengguna {
+  final int? id; // id_akun di tabel akun_pengguna; null untuk akun demo
   final String nama;
   final String email;
   final String noHp;
+
+  // Hanya terisi sesaat saat register (dikirim ke RPC), tidak pernah
+  // disimpan ke cache sesi dan tidak pernah datang dari server.
   final String password;
 
   const AkunPengguna({
+    this.id,
     required this.nama,
     required this.email,
     required this.noHp,
-    required this.password,
+    this.password = '',
   });
 
-  // Format lokal (cache sesi di HP)
+  // Cache sesi di HP: profil saja, TANPA password.
   Map<String, dynamic> toJson() => {
+        'id': id,
         'nama': nama,
         'email': email,
         'noHp': noHp,
-        'password': password,
-      };
-
-  // Format database Supabase (kolom no_hp pakai underscore)
-  Map<String, dynamic> toDbJson() => {
-        'nama': nama,
-        'email': email.trim().toLowerCase(),
-        'no_hp': noHp,
-        'password': password,
       };
 
   factory AkunPengguna.fromJson(Map<String, dynamic> j) => AkunPengguna(
-        nama: j['nama'] ?? '',
-        email: j['email'] ?? '',
-        // Terima dua-duanya: 'noHp' dari cache lokal, 'no_hp' dari Supabase
-        noHp: j['noHp'] ?? j['no_hp'] ?? '',
-        password: j['password'] ?? '',
+        id: ((j['id_akun'] ?? j['id']) as num?)?.toInt(),
+        nama: j['nama_lengkap'] ?? j['full_name'] ?? j['nama'] ?? '',
+        email: j['alamat_email'] ?? j['email'] ?? '',
+        // 'noHp' dari cache lokal, 'nomor_telepon' dari Supabase
+        noHp: j['noHp'] ?? j['nomor_telepon'] ?? j['phone_number'] ?? '',
       );
 }
 
@@ -78,23 +74,6 @@ class AuthService {
         'Content-Type': 'application/json',
       };
 
-  static Uri _uriPengguna(String email) => Uri.parse(
-        '${ApiService.supabaseUrl}/rest/v1/pengguna'
-        '?select=*&email=eq.${Uri.encodeComponent(email.trim().toLowerCase())}',
-      );
-
-  static Future<AkunPengguna?> _cariDiSupabase(String email) async {
-    final res = await http
-        .get(_uriPengguna(email), headers: _headers)
-        .timeout(const Duration(seconds: 8));
-    if (res.statusCode != 200) {
-      throw Exception('HTTP ${res.statusCode}');
-    }
-    final List data = jsonDecode(res.body);
-    if (data.isEmpty) return null;
-    return AkunPengguna.fromJson(data.first as Map<String, dynamic>);
-  }
-
   static Future<void> _simpanSesi(AkunPengguna akun) async {
     penggunaAktif = akun;
     final prefs = await SharedPreferences.getInstance();
@@ -102,40 +81,49 @@ class AuthService {
     await prefs.setString(_keyCacheAkun, jsonEncode(akun.toJson()));
   }
 
-  /// Register ke Supabase. Mengembalikan pesan error, atau null kalau berhasil.
+  /// Register lewat RPC. Mengembalikan pesan error, atau null kalau berhasil.
   static Future<String?> register(AkunPengguna akun) async {
     final email = akun.email.trim().toLowerCase();
     if (email == akunDemo.email) {
       return 'Email sudah terdaftar, silakan login';
     }
     try {
-      final sudahAda = await _cariDiSupabase(email);
-      if (sudahAda != null) {
-        return 'Email sudah terdaftar, silakan login';
-      }
       final res = await http
           .post(
-            Uri.parse('${ApiService.supabaseUrl}/rest/v1/pengguna'),
-            headers: {..._headers, 'Prefer': 'return=minimal'},
-            body: jsonEncode(akun.toDbJson()),
+            Uri.parse(
+                '${ApiService.supabaseUrl}/rest/v1/rpc/registrasi_akun_pengguna'),
+            headers: _headers,
+            body: jsonEncode({
+              'p_nama_lengkap': akun.nama.trim(),
+              'p_alamat_email': email,
+              'p_nomor_telepon': akun.noHp.trim(),
+              'p_kata_sandi': akun.password,
+            }),
           )
           .timeout(const Duration(seconds: 8));
       if (res.statusCode >= 300) {
-        // 409 = email unik bentrok (sudah ada yang daftar duluan)
-        if (res.statusCode == 409) {
+        if (res.body.contains('ALAMAT_EMAIL_SUDAH_TERDAFTAR')) {
           return 'Email sudah terdaftar, silakan login';
+        }
+        if (res.body.contains('KATA_SANDI_TERLALU_PENDEK')) {
+          return 'Password minimal 6 karakter';
+        }
+        if (res.body.contains('NOMOR_TELEPON_TIDAK_VALID')) {
+          return 'Nomor HP tidak valid, pakai format 08xxxxxxxxxx';
+        }
+        if (res.body.contains('ALAMAT_EMAIL_TIDAK_VALID')) {
+          return 'Format email tidak valid';
         }
         throw Exception('HTTP ${res.statusCode}');
       }
       return null;
     } catch (_) {
       return 'Tidak bisa konek ke Supabase. Cek internet dan pastikan '
-          'anon key di api_service.dart sudah diisi dan file '
-          'pengguna_supabase.sql sudah di-Run di SQL Editor.';
+          'migrasi 04_nama_database_bahasa_indonesia.sql sudah di-Run.';
     }
   }
 
-  /// Login dari Supabase. Mengembalikan pesan error, atau null kalau berhasil.
+  /// Login lewat RPC. Mengembalikan pesan error, atau null kalau berhasil.
   static Future<String?> login(String email, String password) async {
     // Akun demo: cek lokal, tidak perlu database
     if (email.trim().toLowerCase() == akunDemo.email) {
@@ -144,19 +132,37 @@ class AuthService {
       return null;
     }
     try {
-      final akun = await _cariDiSupabase(email);
-      if (akun == null) {
-        return 'Email tidak terdaftar, silakan register dulu';
+      final res = await http
+          .post(
+            Uri.parse(
+                '${ApiService.supabaseUrl}/rest/v1/rpc/login_akun_pengguna'),
+            headers: _headers,
+            body: jsonEncode({
+              'p_alamat_email': email.trim().toLowerCase(),
+              'p_kata_sandi': password,
+            }),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode >= 300) {
+        throw Exception('HTTP ${res.statusCode}');
       }
-      if (akun.password != password) return 'Password salah';
-      await _simpanSesi(akun);
+      final List data = jsonDecode(res.body);
+      if (data.isEmpty) {
+        // Server sengaja tidak membedakan email tidak terdaftar dan
+        // password salah, supaya tidak membocorkan email yang terdaftar.
+        return 'Email atau password salah';
+      }
+      await _simpanSesi(
+          AkunPengguna.fromJson(data.first as Map<String, dynamic>));
       return null;
     } catch (_) {
-      return 'Tidak bisa konek ke Supabase. Cek internet dan anon key-nya ya.';
+      return 'Tidak bisa konek ke Supabase. Cek internet dan pastikan '
+          'migrasi 04_nama_database_bahasa_indonesia.sql sudah di-Run.';
     }
   }
 
-  /// Pulihkan sesi saat aplikasi dibuka.
+  /// Pulihkan sesi saat aplikasi dibuka dari cache profil di HP.
+  /// Tidak perlu koneksi: profil yang tersimpan tidak berisi password.
   static Future<bool> pulihkanSesi() async {
     final prefs = await SharedPreferences.getInstance();
     final email = prefs.getString(_keySesi);
@@ -165,21 +171,11 @@ class AuthService {
       penggunaAktif = akunDemo;
       return true;
     }
-    try {
-      final akun = await _cariDiSupabase(email);
-      if (akun != null) {
-        penggunaAktif = akun;
-        return true;
-      }
-      return false;
-    } catch (_) {
-      // Offline: pakai cache profil terakhir supaya tetap bisa masuk
-      final mentah = prefs.getString(_keyCacheAkun);
-      if (mentah == null) return false;
-      penggunaAktif =
-          AkunPengguna.fromJson(jsonDecode(mentah) as Map<String, dynamic>);
-      return true;
-    }
+    final mentah = prefs.getString(_keyCacheAkun);
+    if (mentah == null) return false;
+    penggunaAktif =
+        AkunPengguna.fromJson(jsonDecode(mentah) as Map<String, dynamic>);
+    return true;
   }
 
   static Future<void> logout() async {

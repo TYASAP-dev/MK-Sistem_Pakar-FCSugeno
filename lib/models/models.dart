@@ -1,4 +1,6 @@
 // Model data untuk Sistem Pakar Pemilihan Jalur dan Jurusan SMA/SMK.
+// Nama field Dart tetap bahasa Indonesia; kunci JSON mengikuti nama
+// kolom database bahasa Indonesia (jurusan_sma_smk.kode_jurusan, dst).
 
 class Jurusan {
   final String kode;
@@ -18,12 +20,12 @@ class Jurusan {
   });
 
   factory Jurusan.fromJson(Map<String, dynamic> json) => Jurusan(
-        kode: json['kode'] ?? '',
-        jalur: json['jalur'] ?? '',
-        nama: json['nama'] ?? '',
-        rumpun: json['rumpun'] ?? '',
-        deskripsi: json['deskripsi'] ?? '',
-        prospek: json['prospek'] ?? '',
+        kode: json['kode_jurusan'] ?? json['code'] ?? '',
+        jalur: json['jalur_pendidikan'] ?? json['education_track'] ?? '',
+        nama: json['nama_jurusan'] ?? json['name'] ?? '',
+        rumpun: json['rumpun_ilmu'] ?? json['field_of_study'] ?? '',
+        deskripsi: json['deskripsi_jurusan'] ?? json['description'] ?? '',
+        prospek: json['prospek_karier'] ?? json['career_prospects'] ?? '',
       );
 }
 
@@ -49,7 +51,8 @@ class HasilKonsultasi {
   final Jurusan? rekomendasiUtama;
   final List<Jurusan> alternatif;
   final Set<String> faktaAkhir;
-  final List<Aturan> aturanTerpicu; // jejak penalaran (buat ditampilkan ke dosen)
+  final List<Aturan>
+      aturanTerpicu; // jejak penalaran (buat ditampilkan ke dosen)
   final DateTime waktu;
 
   HasilKonsultasi({
