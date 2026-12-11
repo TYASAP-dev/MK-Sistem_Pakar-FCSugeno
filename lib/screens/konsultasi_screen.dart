@@ -197,14 +197,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     await popupSukses(
       context,
       judul: 'Konsultasi Berhasil',
-      pesan: 'Rekomendasi utama: '
-              '${hasil.rekomendasiUtama?.nama ?? 'belum ada rekomendasi pasti'}.\n' +
-          (demo
-              ? 'Akun demo tidak menyimpan riwayat konsultasi.'
-              : tersimpanOnline
-                  ? 'Hasil kamu juga tersimpan ke database Supabase.'
-                  : 'Hasil tersimpan di riwayat lokal HP ini '
-                      '(offline / belum konek ke Supabase).'),
+      pesan: '',
     );
     if (!mounted) return;
     if (widget.onHasil != null) {
