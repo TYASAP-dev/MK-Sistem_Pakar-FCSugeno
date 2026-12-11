@@ -1,4 +1,4 @@
-package id.sispakar.sistem_pakar_jurusan
+package id.arahmasadepan.app
 
 import io.flutter.embedding.android.FlutterActivity
 
