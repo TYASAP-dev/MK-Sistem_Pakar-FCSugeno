@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_service.dart';
@@ -81,7 +84,7 @@ class AuthService {
 
   static const akunDemo = AkunPengguna(
     nama: 'Siswa Demo',
-    email: 'demo@sispakar.id',
+    email: 'demo@arahmasadepan.id',
     noHp: '081234567890',
     password: 'demo1234',
   );
@@ -305,8 +308,82 @@ class AuthService {
     }
   }
 
+  /// Login/daftar dengan akun Google lewat Supabase Auth (OAuth).
+  /// Setelah Google mengembalikan sesi terverifikasi, RPC
+  /// masuk_dengan_google dipanggil dengan access token sesi itu;
+  /// server membaca email/nama/foto dari token, bukan dari kiriman
+  /// aplikasi, jadi tidak bisa dipalsukan.
+  /// Mengembalikan null kalau berhasil, atau pesan error ramah /
+  /// 'TIDAK_ADA_INTERNET'.
+  static Future<String?> masukDenganGoogle() async {
+    try {
+      final auth = Supabase.instance.client.auth;
+      final penunggu = Completer<Session>();
+      late final StreamSubscription<AuthState> langganan;
+      langganan = auth.onAuthStateChange.listen((keadaan) {
+        final sesi = keadaan.session;
+        if (sesi != null && !penunggu.isCompleted) {
+          penunggu.complete(sesi);
+        }
+      });
+      try {
+        final terbuka = await auth.signInWithOAuth(
+          OAuthProvider.google,
+          redirectTo: 'io.supabase.arahmasadepan://login-callback/',
+        );
+        if (!terbuka) {
+          return 'Login Google tidak bisa dibuka. Coba lagi ya.';
+        }
+        // Tunggu pengguna selesai di halaman Google. Batas 2 menit
+        // supaya tidak menggantung kalau pengguna membatalkan.
+        final sesi = await penunggu.future.timeout(
+          const Duration(minutes: 2),
+          onTimeout: () => throw TimeoutException('google'),
+        );
+        final res = await http
+            .post(
+              Uri.parse(
+                  '${ApiService.supabaseUrl}/rest/v1/rpc/masuk_dengan_google'),
+              headers: {
+                'apikey': ApiService.supabaseAnonKey,
+                'Authorization': 'Bearer ${sesi.accessToken}',
+                'Content-Type': 'application/json',
+              },
+              body: '{}',
+            )
+            .timeout(const Duration(seconds: 15));
+        if (res.statusCode >= 300) {
+          return 'Login Google gagal. Coba lagi ya.';
+        }
+        final List data = jsonDecode(res.body);
+        if (data.isEmpty) {
+          return 'Login Google gagal. Coba lagi ya.';
+        }
+        await _simpanSesi(
+            AkunPengguna.fromJson(data.first as Map<String, dynamic>));
+        return null;
+      } finally {
+        await langganan.cancel();
+      }
+    } on TimeoutException {
+      return 'Login Google dibatalkan atau terlalu lama. Coba lagi ya.';
+    } on AuthException catch (e) {
+      return 'Login Google gagal: ${e.message}';
+    } on SocketException {
+      return 'TIDAK_ADA_INTERNET';
+    } catch (_) {
+      return 'Login Google gagal. Coba lagi ya.';
+    }
+  }
+
   static Future<void> logout() async {
     penggunaAktif = null;
+    // Akhiri juga sesi Google di Supabase Auth bila ada.
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (_) {
+      // Abaikan: logout lokal tetap jalan walau offline.
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keySesi);
     await prefs.remove(_keyCacheAkun);

@@ -94,6 +94,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  Future<void> _masukGoogle() async {
+    setState(() => _sedangProses = true);
+    final error = await AuthService.masukDenganGoogle();
+    if (!mounted) return;
+    setState(() => _sedangProses = false);
+    if (error != null) {
+      await popupGagal(
+        context,
+        judul: 'Login Gagal',
+        pesan: error == 'TIDAK_ADA_INTERNET'
+            ? 'Pastikan terhubung ke internet.'
+            : error,
+      );
+      return;
+    }
+    await popupSukses(context, judul: 'Login Berhasil', pesan: '');
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const ShellUtamaScreen()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,7 +156,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Text(
                           'Akun tersimpan online, riwayat konsultasi '
                           'mengikuti akunmu.',
-                          style: TextStyle(color: Colors.white70, height: 1.55),
+                          style:
+                              TextStyle(color: Colors.white70, height: 1.55),
                         ),
                       ],
                     ),
@@ -257,10 +282,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       const SizedBox(height: 14),
                       TombolGradasi(
-                        teks:
-                            _sedangProses ? 'Memproses...' : 'Daftar dan Masuk',
+                        teks: _sedangProses
+                            ? 'Memproses...'
+                            : 'Daftar dan Masuk',
                         ikon: Icons.app_registration,
                         onPressed: _sedangProses ? null : _register,
+                      ),
+                      const SizedBox(height: 11),
+                      TombolGoogle(
+                        onPressed: _sedangProses ? null : _masukGoogle,
                       ),
                       const SizedBox(height: 16),
                       Wrap(
@@ -290,6 +320,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 }
+
 
 /// Satu baris persyaratan kata sandi di bawah kolom kata sandi:
 /// centang hijau kalau terpenuhi, lingkaran abu-abu kalau belum.
@@ -323,6 +354,54 @@ class _SyaratSandi extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Tombol Masuk dengan Google (logo G teks, tanpa aset eksternal).
+class TombolGoogle extends StatelessWidget {
+  final VoidCallback? onPressed;
+  const TombolGoogle({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFDADCE0)),
+              ),
+              child: const Text(
+                'G',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF4285F4),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Masuk dengan Google',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
       ),
     );
   }

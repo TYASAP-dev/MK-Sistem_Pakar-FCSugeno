@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'services/api_service.dart';
 
 import 'screens/splash_screen.dart';
 import 'services/tema_service.dart';
@@ -14,6 +17,12 @@ import 'utils/tema_aplikasi.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Supabase Auth untuk Login Google. URL + publishable key sama
+  // dengan yang dipakai REST API di ApiService.
+  await Supabase.initialize(
+    url: ApiService.supabaseUrl,
+    anonKey: ApiService.supabaseAnonKey,
+  );
   await TemaService.muat();
   runApp(const SistemPakarApp());
 }
@@ -26,7 +35,7 @@ class SistemPakarApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: TemaService.mode,
       builder: (context, modeTema, _) => MaterialApp(
-        title: 'Sistem Pakar Pilih Jurusan',
+        title: 'ArahMasaDepan',
         debugShowCheckedModeBanner: false,
         theme: buatTemaAplikasi(),
         darkTheme: buatTemaAplikasiGelap(),

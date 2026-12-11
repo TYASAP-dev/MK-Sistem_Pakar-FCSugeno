@@ -65,6 +65,29 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _masukGoogle() async {
+    setState(() => _sedangProses = true);
+    final error = await AuthService.masukDenganGoogle();
+    if (!mounted) return;
+    setState(() => _sedangProses = false);
+    if (error != null) {
+      await popupGagal(
+        context,
+        judul: 'Login Gagal',
+        pesan: error == 'TIDAK_ADA_INTERNET'
+            ? 'Pastikan terhubung ke internet.'
+            : error,
+      );
+      return;
+    }
+    await popupSukses(context, judul: 'Login Berhasil', pesan: '');
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const ShellUtamaScreen()),
+    );
+  }
+
   void _loginDemo() {
     _emailCtrl.text = AuthService.akunDemo.email;
     _passwordCtrl.text = AuthService.akunDemo.password;
@@ -88,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   _LogoKecil(),
                   SizedBox(height: 20),
                   Text(
-                    'Temukan jurusan\nyang paling cocok.',
+                    'ArahMasaDepan',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 29,
@@ -99,8 +122,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   SizedBox(height: 9),
                   Text(
-                    'Sistem Pakar Forward Chaining untuk rekomendasi '
-                    'jalur dan jurusan SMA/SMK.',
+                    'Temukan arah masa depanmu. Rekomendasi jalur dan '
+                    'jurusan SMA/SMK dengan metode Forward Chaining.',
                     style: TextStyle(color: Colors.white70, height: 1.55),
                   ),
                 ],
@@ -125,10 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'Masuk untuk melanjutkan konsultasi dan melihat '
                         'riwayat rekomendasi kamu.',
-                        style: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                            height: 1.5),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.5),
                       ),
                       const SizedBox(height: 18),
                       TextFormField(
@@ -166,6 +186,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             : 'Masuk ke Aplikasi',
                         ikon: Icons.login,
                         onPressed: _sedangProses ? null : _login,
+                      ),
+                      const SizedBox(height: 11),
+                      TombolGoogle(
+                        onPressed: _sedangProses ? null : _masukGoogle,
                       ),
                       const SizedBox(height: 11),
                       SizedBox(
@@ -232,7 +256,55 @@ class _LogoKecil extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Icon(Icons.school, color: Colors.white, size: 34),
+      child: const Icon(Icons.explore_outlined, color: Colors.white, size: 34),
+    );
+  }
+}
+
+/// Tombol Masuk dengan Google (logo G teks, tanpa aset eksternal).
+class TombolGoogle extends StatelessWidget {
+  final VoidCallback? onPressed;
+  const TombolGoogle({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFDADCE0)),
+              ),
+              child: const Text(
+                'G',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF4285F4),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Masuk dengan Google',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

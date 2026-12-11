@@ -1,5 +1,5 @@
 name: sistem_pakar_jurusan
-description: "Implementasi Metode Forward Chaining pada Sistem Pakar Rekomendasi Pemilihan Jalur dan Jurusan SMA/SMK Berbasis Mobile"
+description: "ArahMasaDepan - Implementasi Metode Forward Chaining pada Sistem Pakar Rekomendasi Pemilihan Jalur dan Jurusan SMA/SMK Berbasis Mobile"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -17,6 +17,8 @@ dependencies:
   path_provider: ^2.1.5
   # Olah foto profil: potong 1:1 dan kompres maks 1 MB.
   image: ^4.3.0
+  # Login Google lewat Supabase Auth (OAuth).
+  supabase_flutter: ^2.8.0
 
 dev_dependencies:
   flutter_test:

@@ -31,6 +31,16 @@ class TentangScreen extends StatelessWidget {
                   ChipInfo('UAS APLIKASI MOBILE', gelap: true),
                   SizedBox(height: 14),
                   Text(
+                    'ArahMasaDepan',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
                     judulSkripsi,
                     style: TextStyle(
                       color: Colors.white,

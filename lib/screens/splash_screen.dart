@@ -69,14 +69,14 @@ class _SplashScreenState extends State<SplashScreen> {
                     borderRadius: BorderRadius.circular(26),
                   ),
                   child: const Icon(
-                    Icons.school,
+                    Icons.explore_outlined,
                     color: Colors.white,
                     size: 45,
                   ),
                 ),
                 const SizedBox(height: 24),
                 const Text(
-                  'Sispakar\nJurusan',
+                  'Arah\nMasaDepan',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
