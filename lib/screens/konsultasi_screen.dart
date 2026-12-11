@@ -7,11 +7,27 @@ import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/riwayat_service.dart';
 import '../utils/notifikasi.dart';
+import '../utils/tema_aplikasi.dart';
 import '../utils/validators.dart';
+import '../widgets/komponen_ui.dart';
 import 'hasil_screen.dart';
 
+// ============================================================================
+// KONSULTASI (tampilan mockup: kartu-kartu form)
+// Logika dipertahankan persis dari versi sebelumnya:
+// nilai rapor teks tervalidasi 0-100, slider minat teori/praktik,
+// dropdown mapel favorit/hobi/orientasi, proses Forward Chaining,
+// simpan riwayat lokal per akun, simpan online via RPC dengan
+// penggunaId, popup sukses/gagal, lalu tampil Hasil.
+// Di dalam shell utama, Hasil ditampilkan lewat callback onHasil supaya
+// nav bar dan tab tidak tertumpuk route.
+// Tujuan file: lib/screens/konsultasi_screen.dart (menimpa yang lama)
+// ============================================================================
+
 class KonsultasiScreen extends StatefulWidget {
-  const KonsultasiScreen({super.key});
+  final ValueChanged<HasilKonsultasi>? onHasil;
+
+  const KonsultasiScreen({super.key, this.onHasil});
 
   @override
   State<KonsultasiScreen> createState() => _KonsultasiScreenState();
@@ -21,9 +37,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
   final _formKey = GlobalKey<FormState>();
   final _input = InputSiswa();
   final _namaCtrl = TextEditingController();
+  bool _sedangProses = false;
 
-  // Nilai rapor sekarang diisi lewat kolom teks supaya bisa divalidasi
-  // (wajib diisi, harus angka, rentang 0-100) - lihat validators.dart.
   late final _mtkCtrl =
       TextEditingController(text: '${_input.nilaiMatematika}');
   late final _ipaCtrl = TextEditingController(text: '${_input.nilaiIpa}');
@@ -43,23 +58,29 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     _namaCtrl.text = AuthService.penggunaAktif?.nama ?? '';
   }
 
+  @override
+  void dispose() {
+    _namaCtrl.dispose();
+    _mtkCtrl.dispose();
+    _ipaCtrl.dispose();
+    _ipsCtrl.dispose();
+    _bIndoCtrl.dispose();
+    _bIngCtrl.dispose();
+    _infoCtrl.dispose();
+    _seniCtrl.dispose();
+    super.dispose();
+  }
+
   Widget _fieldNilai(String label, TextEditingController ctrl) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextFormField(
-        controller: ctrl,
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(3),
-        ],
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: '0-100',
-          border: const OutlineInputBorder(),
-        ),
-        validator: Validators.nilaiRapor,
-      ),
+    return TextFormField(
+      controller: ctrl,
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(3),
+      ],
+      decoration: InputDecoration(labelText: label, hintText: '0-100'),
+      validator: Validators.nilaiRapor,
     );
   }
 
@@ -67,7 +88,12 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$label : $nilai dari 5'),
+        Row(
+          children: [
+            Expanded(child: Text(label)),
+            ChipInfo('$nilai dari 5'),
+          ],
+        ),
         Slider(
           value: nilai.toDouble(),
           min: 1,
@@ -80,7 +106,27 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     );
   }
 
+  Widget _dropdown({
+    required String label,
+    required String nilai,
+    required List<String> pilihan,
+    required ValueChanged<String> onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: nilai,
+      decoration: InputDecoration(labelText: label),
+      items: pilihan
+          .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+          .toList(),
+      onChanged: (v) {
+        if (v != null) setState(() => onChanged(v));
+      },
+      validator: Validators.wajibPilih,
+    );
+  }
+
   Future<void> _proses() async {
+    if (_sedangProses) return;
     // Validasi SEMUA isian form dulu. Kalau ada yang salah, field-nya
     // ditandai merah oleh validator dan proses tidak dilanjutkan.
     if (!_formKey.currentState!.validate()) {
@@ -92,6 +138,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       );
       return;
     }
+    setState(() => _sedangProses = true);
     _input.nama = _namaCtrl.text.trim();
     _input.nilaiMatematika = int.parse(_mtkCtrl.text);
     _input.nilaiIpa = int.parse(_ipaCtrl.text);
@@ -101,128 +148,295 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     _input.nilaiInformatika = int.parse(_infoCtrl.text);
     _input.nilaiSeni = int.parse(_seniCtrl.text);
     final hasil = jalankanForwardChaining(_input);
-    // Simpan persisten per akun (bukan lagi cuma di memori).
-    await RiwayatService.simpan(hasil);
-    // Simpan ke database lewat API kalau server Laragon sedang jalan.
-    // Kalau gagal (offline), abaikan saja - hasil tetap tampil.
-    var tersimpanOnline = true;
-    try {
-      await ApiService.simpanHasil(hasil,
-          penggunaId: AuthService.penggunaAktif?.id);
-    } catch (_) {
-      tersimpanOnline = false;
+    final demo = AuthService.apakahDemo;
+    var tersimpanOnline = false;
+    if (!demo) {
+      // Simpan persisten per akun (bukan lagi cuma di memori).
+      await RiwayatService.simpan(hasil);
+      // Simpan online ke Supabase lewat RPC. Kalau gagal (offline),
+      // abaikan saja - hasil tetap tampil dan riwayat lokal tetap ada.
+      tersimpanOnline = true;
+      try {
+        await ApiService.simpanHasil(hasil,
+            penggunaId: AuthService.penggunaAktif?.id);
+      } catch (_) {
+        tersimpanOnline = false;
+      }
     }
+    // Akun demo: hasil hanya ditampilkan, tidak disimpan ke mana pun.
     if (!mounted) return;
+    setState(() => _sedangProses = false);
     // Popup dulu: konsultasi berhasil diproses. Ke Hasil setelah tekan OK.
     await popupSukses(
       context,
       judul: 'Konsultasi Berhasil',
       pesan: 'Rekomendasi utama: '
               '${hasil.rekomendasiUtama?.nama ?? 'belum ada rekomendasi pasti'}.\n' +
-          (tersimpanOnline
-              ? 'Hasil kamu juga tersimpan ke database Supabase.'
-              : 'Hasil tersimpan di riwayat lokal HP ini '
-                  '(offline / belum konek ke Supabase).'),
+          (demo
+              ? 'Akun demo tidak menyimpan riwayat konsultasi.'
+              : tersimpanOnline
+                  ? 'Hasil kamu juga tersimpan ke database Supabase.'
+                  : 'Hasil tersimpan di riwayat lokal HP ini '
+                      '(offline / belum konek ke Supabase).'),
     );
     if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => HasilScreen(hasil: hasil)),
-    );
+    if (widget.onHasil != null) {
+      widget.onHasil!(hasil);
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => HasilScreen(hasil: hasil)),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Konsultasi')),
-      body: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _namaCtrl,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nama Siswa',
-                border: OutlineInputBorder(),
+      body: SafeArea(
+        bottom: false,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
+            children: [
+              const Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Analisis nilai dan minatmu',
+                          style: TextStyle(
+                            color: WarnaAplikasi.teksKedua,
+                            fontSize: 12,
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'Konsultasi Jurusan',
+                          style: TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.w900,
+                            color: WarnaAplikasi.teksUtama,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ChipInfo('30 aturan'),
+                ],
               ),
-              validator: Validators.nama,
-            ),
-            const SizedBox(height: 20),
-            Text('Nilai Rapor (0-100)',
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            _fieldNilai('Matematika', _mtkCtrl),
-            _fieldNilai('IPA', _ipaCtrl),
-            _fieldNilai('IPS', _ipsCtrl),
-            _fieldNilai('Bahasa Indonesia', _bIndoCtrl),
-            _fieldNilai('Bahasa Inggris', _bIngCtrl),
-            _fieldNilai('Informatika', _infoCtrl),
-            _fieldNilai('Seni / Prakarya', _seniCtrl),
-            const SizedBox(height: 12),
-            Text('Minat (1 = rendah, 5 = tinggi)',
-                style: Theme.of(context).textTheme.titleMedium),
-            _sliderMinat('Minat belajar teori', _input.minatTeori,
-                (v) => _input.minatTeori = v),
-            _sliderMinat('Minat praktik langsung', _input.minatPraktik,
-                (v) => _input.minatPraktik = v),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              value: _input.mapelFavorit,
-              decoration: const InputDecoration(
-                  labelText: 'Mata pelajaran favorit',
-                  border: OutlineInputBorder()),
-              items: const [
-                'Matematika',
-                'IPA',
-                'IPS / Ekonomi',
-                'Bahasa Indonesia',
-                'Bahasa Inggris',
-                'Informatika',
-                'Seni / Prakarya',
-              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-              onChanged: (v) => setState(() => _input.mapelFavorit = v!),
-              validator: Validators.wajibPilih,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              value: _input.hobi,
-              decoration: const InputDecoration(
-                  labelText: 'Hobi / kegiatan yang paling disukai',
-                  border: OutlineInputBorder()),
-              items: const [
-                'Teknis / ngoprek',
-                'Diskusi / membaca',
-                'Menggambar / desain',
-                'Menghitung / jualan',
-                'Olahraga / kegiatan fisik',
-              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-              onChanged: (v) => setState(() => _input.hobi = v!),
-              validator: Validators.wajibPilih,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              value: _input.orientasi,
-              decoration: const InputDecoration(
-                  labelText: 'Rencana setelah lulus',
-                  border: OutlineInputBorder()),
-              items: const ['Kuliah dulu', 'Langsung kerja', 'Belum tahu']
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
-              onChanged: (v) => setState(() => _input.orientasi = v!),
-              validator: Validators.wajibPilih,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              icon: const Icon(Icons.psychology),
-              label: const Text('Proses dengan Forward Chaining'),
-              onPressed: _proses,
-            ),
-          ],
+              const SizedBox(height: 16),
+              KartuPutih(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _JudulKartu(
+                      ikon: Icons.person_outline,
+                      warnaLatar: Color(0xFFDBEAFE),
+                      warnaIkon: WarnaAplikasi.biru,
+                      judul: 'Data siswa',
+                      keterangan: 'Nama yang akan tampil di hasil konsultasi.',
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _namaCtrl,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'Nama siswa',
+                        prefixIcon: Icon(Icons.badge_outlined),
+                      ),
+                      validator: Validators.nama,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              KartuPutih(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _JudulKartu(
+                      ikon: Icons.grade_outlined,
+                      warnaLatar: Color(0xFFEDE9FE),
+                      warnaIkon: WarnaAplikasi.ungu,
+                      judul: 'Nilai rapor',
+                      keterangan:
+                          'Isi nilai 0-100. Nilai 80 ke atas dianggap tinggi.',
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _fieldNilai('Matematika', _mtkCtrl)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _fieldNilai('IPA', _ipaCtrl)),
+                      ],
+                    ),
+                    const SizedBox(height: 13),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _fieldNilai('IPS', _ipsCtrl)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _fieldNilai('Informatika', _infoCtrl)),
+                      ],
+                    ),
+                    const SizedBox(height: 13),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                            child: _fieldNilai('B. Indonesia', _bIndoCtrl)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _fieldNilai('B. Inggris', _bIngCtrl)),
+                      ],
+                    ),
+                    const SizedBox(height: 13),
+                    _fieldNilai('Seni / Prakarya', _seniCtrl),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              KartuPutih(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _JudulKartu(
+                      ikon: Icons.favorite_outline,
+                      warnaLatar: Color(0xFFFCE7F3),
+                      warnaIkon: WarnaAplikasi.pink,
+                      judul: 'Minat belajar',
+                      keterangan: 'Skor 4-5 dianggap minat tinggi oleh sistem.',
+                    ),
+                    const SizedBox(height: 16),
+                    _sliderMinat('Minat belajar teori', _input.minatTeori,
+                        (v) => _input.minatTeori = v),
+                    _sliderMinat('Minat praktik langsung', _input.minatPraktik,
+                        (v) => _input.minatPraktik = v),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              KartuPutih(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _JudulKartu(
+                      ikon: Icons.explore_outlined,
+                      warnaLatar: Color(0xFFCCFBF1),
+                      warnaIkon: WarnaAplikasi.teal,
+                      judul: 'Pilihan dan rencana',
+                      keterangan:
+                          'Mapel favorit, hobi, dan rencana setelah lulus.',
+                    ),
+                    const SizedBox(height: 16),
+                    _dropdown(
+                      label: 'Mata pelajaran favorit',
+                      nilai: _input.mapelFavorit,
+                      pilihan: const [
+                        'Matematika',
+                        'IPA',
+                        'IPS / Ekonomi',
+                        'Bahasa Indonesia',
+                        'Bahasa Inggris',
+                        'Informatika',
+                        'Seni / Prakarya',
+                      ],
+                      onChanged: (v) => _input.mapelFavorit = v,
+                    ),
+                    const SizedBox(height: 13),
+                    _dropdown(
+                      label: 'Hobi / kegiatan yang paling disukai',
+                      nilai: _input.hobi,
+                      pilihan: const [
+                        'Teknis / ngoprek',
+                        'Diskusi / membaca',
+                        'Menggambar / desain',
+                        'Menghitung / jualan',
+                        'Olahraga / kegiatan fisik',
+                      ],
+                      onChanged: (v) => _input.hobi = v,
+                    ),
+                    const SizedBox(height: 13),
+                    _dropdown(
+                      label: 'Rencana setelah lulus',
+                      nilai: _input.orientasi,
+                      pilihan: const [
+                        'Kuliah dulu',
+                        'Langsung kerja',
+                        'Belum tahu',
+                      ],
+                      onChanged: (v) => _input.orientasi = v,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              TombolGradasi(
+                teks: _sedangProses
+                    ? 'Memproses...'
+                    : 'Proses dengan Forward Chaining',
+                ikon: Icons.psychology_outlined,
+                onPressed: _sedangProses ? null : _proses,
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _JudulKartu extends StatelessWidget {
+  final IconData ikon;
+  final Color warnaLatar;
+  final Color warnaIkon;
+  final String judul;
+  final String keterangan;
+
+  const _JudulKartu({
+    required this.ikon,
+    required this.warnaLatar,
+    required this.warnaIkon,
+    required this.judul,
+    required this.keterangan,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IkonKotak(ikon: ikon, warnaLatar: warnaLatar, warnaIkon: warnaIkon),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                judul,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  color: WarnaAplikasi.teksUtama,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                keterangan,
+                style: const TextStyle(
+                  color: WarnaAplikasi.teksKedua,
+                  fontSize: 12,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

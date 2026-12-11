@@ -24,7 +24,20 @@ class Validators {
     final s = (v ?? '').trim();
     if (s.isEmpty) return 'Email wajib diisi';
     final pola = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-    if (!pola.hasMatch(s)) return 'Format email tidak valid (contoh: nama@email.com)';
+    if (!pola.hasMatch(s))
+      return 'Format email tidak valid (contoh: nama@email.com)';
+    return null;
+  }
+
+  /// Email khusus register & edit profil: wajib @gmail.com.
+  /// Login tetap memakai [email] biasa supaya akun lama/demo
+  /// yang bukan gmail tetap bisa masuk.
+  static String? emailGmail(String? v) {
+    final s = (v ?? '').trim().toLowerCase();
+    if (s.isEmpty) return 'Email wajib diisi';
+    if (!RegExp(r'^[^@\s]+@gmail\.com$').hasMatch(s)) {
+      return 'Email harus menggunakan @gmail.com';
+    }
     return null;
   }
 
@@ -38,21 +51,27 @@ class Validators {
     return null;
   }
 
-  /// Password: wajib, minimal 8 karakter, mengandung huruf DAN angka.
+  /// Kata sandi: wajib, minimal 8 karakter, ada 1 huruf besar,
+  /// dan ada 1 simbol (karakter selain huruf/angka).
   static String? password(String? v) {
     final s = v ?? '';
-    if (s.isEmpty) return 'Password wajib diisi';
-    if (s.length < 8) return 'Password minimal 8 karakter';
-    if (!RegExp(r'[a-zA-Z]').hasMatch(s)) return 'Password harus mengandung huruf';
-    if (!RegExp(r'[0-9]').hasMatch(s)) return 'Password harus mengandung angka';
+    if (s.isEmpty) return 'Kata sandi wajib diisi';
+    if (s.length < 8) return 'Kata sandi minimal 8 karakter';
+    if (!RegExp(r'[A-Z]').hasMatch(s)) {
+      return 'Kata sandi harus memiliki 1 huruf besar';
+    }
+    if (!RegExp(r'[^a-zA-Z0-9]').hasMatch(s)) {
+      return 'Kata sandi harus memiliki 1 simbol';
+    }
     return null;
   }
 
-  /// Konfirmasi password: wajib dan harus sama persis dengan password asal.
+  /// Konfirmasi kata sandi: hanya divalidasi kesamaannya dengan
+  /// kata sandi pertama. Aturan kekuatan kata sandi cukup dicek
+  /// di kolom pertama.
   static String? Function(String?) konfirmasiPassword(String passwordAsal) {
     return (v) {
-      if ((v ?? '').isEmpty) return 'Konfirmasi password wajib diisi';
-      if (v != passwordAsal) return 'Konfirmasi password tidak sama';
+      if ((v ?? '') != passwordAsal) return 'Kata sandi tidak sama';
       return null;
     };
   }

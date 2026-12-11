@@ -13,10 +13,13 @@ import 'api_service.dart';
 // publishable key, dan password di database hanya berupa hash bcrypt.
 // Aplikasi tidak pernah menerima password/hash dari server, dan password
 // juga tidak disimpan di HP: cache sesi hanya berisi profil (id, nama,
-// email, no_hp).
+// email, no_hp, url foto profil).
+// - Foto profil: berkasnya di Supabase Storage bucket foto-profil,
+//   URL publiknya di akun_pengguna.url_foto_profil dan ikut terbawa
+//   saat login (lihat 05_foto_profil_supabase.sql).
 // - Akun demo tetap lokal/hardcode untuk presentasi, tidak masuk database.
 // SYARAT: jalankan migrasi database sampai
-// 04_nama_database_bahasa_indonesia.sql di SQL Editor Supabase
+// 05_foto_profil_supabase.sql di SQL Editor Supabase
 // sebelum memakai file ini.
 // ============================================================================
 
@@ -25,6 +28,11 @@ class AkunPengguna {
   final String nama;
   final String email;
   final String noHp;
+
+  // URL publik foto profil di Supabase Storage
+  // (akun_pengguna.url_foto_profil). Null = belum pasang foto,
+  // atau akun demo yang fotonya hanya lokal di HP.
+  final String? urlFotoProfil;
 
   // Hanya terisi sesaat saat register (dikirim ke RPC), tidak pernah
   // disimpan ke cache sesi dan tidak pernah datang dari server.
@@ -35,8 +43,18 @@ class AkunPengguna {
     required this.nama,
     required this.email,
     required this.noHp,
+    this.urlFotoProfil,
     this.password = '',
   });
+
+  AkunPengguna salinDenganUrlFotoProfil(String? url) => AkunPengguna(
+        id: id,
+        nama: nama,
+        email: email,
+        noHp: noHp,
+        urlFotoProfil: url,
+        password: password,
+      );
 
   // Cache sesi di HP: profil saja, TANPA password.
   Map<String, dynamic> toJson() => {
@@ -44,6 +62,7 @@ class AkunPengguna {
         'nama': nama,
         'email': email,
         'noHp': noHp,
+        'url_foto_profil': urlFotoProfil,
       };
 
   factory AkunPengguna.fromJson(Map<String, dynamic> j) => AkunPengguna(
@@ -52,6 +71,7 @@ class AkunPengguna {
         email: j['alamat_email'] ?? j['email'] ?? '',
         // 'noHp' dari cache lokal, 'nomor_telepon' dari Supabase
         noHp: j['noHp'] ?? j['nomor_telepon'] ?? j['phone_number'] ?? '',
+        urlFotoProfil: j['url_foto_profil'] as String?,
       );
 }
 
@@ -67,6 +87,12 @@ class AuthService {
   );
 
   static AkunPengguna? penggunaAktif;
+
+  /// true kalau yang login akun demo. Akun demo murni untuk mencoba:
+  /// tidak terhubung database, tidak menyimpan riwayat, dan tidak
+  /// bisa mengubah profil/foto.
+  static bool get apakahDemo =>
+      penggunaAktif?.email.trim().toLowerCase() == akunDemo.email;
 
   static Map<String, String> get _headers => {
         'apikey': ApiService.supabaseAnonKey,
@@ -111,6 +137,9 @@ class AuthService {
         if (res.body.contains('NOMOR_TELEPON_TIDAK_VALID')) {
           return 'Nomor HP tidak valid, pakai format 08xxxxxxxxxx';
         }
+        if (res.body.contains('EMAIL_HARUS_GMAIL')) {
+          return 'Email harus menggunakan @gmail.com';
+        }
         if (res.body.contains('ALAMAT_EMAIL_TIDAK_VALID')) {
           return 'Format email tidak valid';
         }
@@ -118,8 +147,9 @@ class AuthService {
       }
       return null;
     } catch (_) {
-      return 'Tidak bisa konek ke Supabase. Cek internet dan pastikan '
-          'migrasi 04_nama_database_bahasa_indonesia.sql sudah di-Run.';
+      // Penanda khusus: layar login/register menerjemahkannya jadi
+      // pesan "Pastikan terhubung ke internet."
+      return 'TIDAK_ADA_INTERNET';
     }
   }
 
@@ -156,8 +186,9 @@ class AuthService {
           AkunPengguna.fromJson(data.first as Map<String, dynamic>));
       return null;
     } catch (_) {
-      return 'Tidak bisa konek ke Supabase. Cek internet dan pastikan '
-          'migrasi 04_nama_database_bahasa_indonesia.sql sudah di-Run.';
+      // Penanda khusus: layar login/register menerjemahkannya jadi
+      // pesan "Pastikan terhubung ke internet."
+      return 'TIDAK_ADA_INTERNET';
     }
   }
 
@@ -176,6 +207,102 @@ class AuthService {
     penggunaAktif =
         AkunPengguna.fromJson(jsonDecode(mentah) as Map<String, dynamic>);
     return true;
+  }
+
+  /// Perbarui URL foto profil akun aktif di database lewat RPC
+  /// perbarui_foto_profil, lalu sinkronkan penggunaAktif + cache sesi.
+  /// Akun demo (id null) tidak memanggil RPC, cukup cache lokalnya.
+  /// Melempar Exception kalau server menolak/gagal, supaya pemanggil
+  /// tidak mengira foto sudah tersimpan online padahal belum.
+  static Future<void> perbaruiUrlFotoProfil(String? url) async {
+    final akun = penggunaAktif;
+    if (akun == null) return;
+    if (akun.id != null) {
+      final res = await http
+          .post(
+            Uri.parse(
+                '${ApiService.supabaseUrl}/rest/v1/rpc/perbarui_foto_profil'),
+            headers: _headers,
+            body: jsonEncode({
+              'p_id_akun': akun.id,
+              'p_url_foto_profil': url,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 300) {
+        throw Exception('HTTP ${res.statusCode}: ${res.body}');
+      }
+    }
+    await _simpanSesi(akun.salinDenganUrlFotoProfil(url));
+  }
+
+  /// Ganti nama/email/nomor HP akun terdaftar lewat RPC
+  /// perbarui_profil_akun (SQL 08). Mengembalikan null kalau berhasil,
+  /// pesan error ramah, atau 'TIDAK_ADA_INTERNET'.
+  /// Kalau email berubah, kunci lokal riwayat & foto profil ikut
+  /// dipindah ke email baru supaya data lokal tidak yatim.
+  static Future<String?> perbaruiProfil({
+    required String nama,
+    required String email,
+    required String noHp,
+  }) async {
+    final akun = penggunaAktif;
+    if (akun == null || akun.id == null) {
+      return 'Akun demo tidak bisa mengubah profil';
+    }
+    final emailBaru = email.trim().toLowerCase();
+    try {
+      final res = await http
+          .post(
+            Uri.parse(
+                '${ApiService.supabaseUrl}/rest/v1/rpc/perbarui_profil_akun'),
+            headers: _headers,
+            body: jsonEncode({
+              'p_id_akun': akun.id,
+              'p_nama_lengkap': nama.trim(),
+              'p_alamat_email': emailBaru,
+              'p_nomor_telepon': noHp.trim(),
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 300) {
+        if (res.body.contains('ALAMAT_EMAIL_SUDAH_TERDAFTAR')) {
+          return 'Email sudah dipakai akun lain';
+        }
+        if (res.body.contains('EMAIL_HARUS_GMAIL')) {
+          return 'Email harus menggunakan @gmail.com';
+        }
+        if (res.body.contains('DATA_TIDAK_VALID')) {
+          return 'Data belum valid, periksa lagi isianmu';
+        }
+        throw Exception('HTTP ${res.statusCode}');
+      }
+      final List data = jsonDecode(res.body);
+      if (data.isEmpty) return 'Data belum valid, periksa lagi isianmu';
+      final emailLama = akun.email.trim().toLowerCase();
+      await _simpanSesi(
+          AkunPengguna.fromJson(data.first as Map<String, dynamic>));
+      if (emailLama != emailBaru) {
+        await _pindahKunciLokal(emailLama, emailBaru);
+      }
+      return null;
+    } catch (_) {
+      return 'TIDAK_ADA_INTERNET';
+    }
+  }
+
+  /// Pindahkan catatan lokal per email (riwayat konsultasi dan path
+  /// foto profil) dari email lama ke email baru setelah ganti email.
+  static Future<void> _pindahKunciLokal(
+      String emailLama, String emailBaru) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final awalan in ['riwayat_', 'foto_profil_']) {
+      final nilai = prefs.getString('$awalan$emailLama');
+      if (nilai != null) {
+        await prefs.setString('$awalan$emailBaru', nilai);
+        await prefs.remove('$awalan$emailLama');
+      }
+    }
   }
 
   static Future<void> logout() async {

@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
+import '../utils/tema_aplikasi.dart';
+import '../widgets/komponen_ui.dart';
+
+// ============================================================================
+// TENTANG KELOMPOK (tampilan mockup, isi diperbarui)
+// Teknologi yang disebut sudah sesuai kondisi sekarang: Flutter,
+// Supabase (PostgreSQL + REST API/RPC), metode Forward Chaining.
+// Tujuan file: lib/screens/tentang_screen.dart (menimpa yang lama)
+// ============================================================================
 
 class TentangScreen extends StatelessWidget {
   const TentangScreen({super.key});
@@ -10,20 +19,102 @@ class TentangScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Tentang Kelompok')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
         children: [
-          Text(judulSkripsi, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 16),
-          const Text('Anggota kelompok:'),
-          for (var i = 0; i < anggotaKelompok.length; i++)
-            ListTile(
-              leading: CircleAvatar(child: Text('${i + 1}')),
-              title: Text(anggotaKelompok[i]),
+          const ClipRRect(
+            borderRadius: BorderRadius.all(Radius.circular(24)),
+            child: HeroGradasi(
+              padding: EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ChipInfo('UAS APLIKASI MOBILE', gelap: true),
+                  SizedBox(height: 14),
+                  Text(
+                    judulSkripsi,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      height: 1.3,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          const SizedBox(height: 12),
-          const Text(
-            'Metode: Forward Chaining. Teknologi: Flutter (Dart), '
-            'API PHP Native, database MySQL di Laragon.',
+          ),
+          const SizedBox(height: 16),
+          KartuPutih(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 18),
+                  child: Text(
+                    'Anggota kelompok',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: WarnaAplikasi.teksUtama,
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < anggotaKelompok.length; i++) ...[
+                  BarisMenu(
+                    ikon: Icons.person_outline,
+                    warnaLatar: const Color(0xFFEEF2FF),
+                    warnaIkon: WarnaAplikasi.ungu,
+                    judul: anggotaKelompok[i],
+                    keterangan: 'Anggota ${i + 1}',
+                  ),
+                  if (i < anggotaKelompok.length - 1)
+                    const Divider(height: 1, color: WarnaAplikasi.garis),
+                ],
+                const SizedBox(height: 6),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const KartuPutih(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Metode dan teknologi',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: WarnaAplikasi.teksUtama,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Metode inferensi yang dipakai adalah Forward Chaining '
+                  'dengan 30 aturan basis pengetahuan. Aplikasi dibangun '
+                  'dengan Flutter (Dart), akun dan riwayat konsultasi '
+                  'tersimpan online di Supabase (PostgreSQL) lewat REST '
+                  'API dan fungsi RPC, sedangkan riwayat lokal per akun '
+                  'tersimpan persisten di HP.',
+                  style: TextStyle(
+                    color: WarnaAplikasi.teksKedua,
+                    height: 1.6,
+                  ),
+                ),
+                SizedBox(height: 14),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: [
+                    ChipInfo('Flutter'),
+                    ChipInfo('Forward Chaining'),
+                    ChipInfo('Supabase'),
+                    ChipInfo('30 Aturan'),
+                    ChipInfo('7 Jurusan'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -1,123 +1,470 @@
 import 'package:flutter/material.dart';
 
-import '../data/app_data.dart';
+import '../models/models.dart';
 import '../services/auth_service.dart';
-import '../utils/notifikasi.dart';
-import 'jurusan_screen.dart';
-import 'konsultasi_screen.dart';
-import 'login_screen.dart';
-import 'riwayat_screen.dart';
-import 'tentang_screen.dart';
+import '../services/riwayat_service.dart';
+import '../utils/tema_aplikasi.dart';
+import '../widgets/komponen_ui.dart';
+
+// ============================================================================
+// DASHBOARD / BERANDA (tab pertama shell utama)
+// Sapaan + avatar foto profil, kartu rekomendasi terakhir dari riwayat
+// lokal akun, menu grid, dan profil kekuatan dari fakta hasil terakhir.
+// Semua angka/isi berasal dari data nyata riwayat akun ini; kalau belum
+// ada konsultasi, yang tampil ajakan mulai, bukan data contoh.
+// Tujuan file: lib/screens/home_screen.dart (menimpa yang lama)
+// ============================================================================
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final ValueChanged<int>? onPindahTab;
+  final ValueChanged<HasilKonsultasi>? onTampilkanHasil;
 
-  Future<void> _logout(BuildContext context) async {
-    final yakin = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Yakin mau keluar dari aplikasi?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Logout'),
-          ),
-        ],
-      ),
-    );
-    if (yakin != true) return;
-    await AuthService.logout();
-    if (!context.mounted) return;
-    // Popup dulu: logout berhasil. Ke Login setelah user tekan OK.
-    await popupSukses(
-      context,
-      judul: 'Logout Berhasil',
-      pesan: 'Kamu sudah keluar. Sampai jumpa lagi!',
-    );
-    if (!context.mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+  const HomeScreen({
+    super.key,
+    this.onPindahTab,
+    this.onTampilkanHasil,
+  });
+
+  static const _labelKekuatan = <String, String>{
+    'SAINS_KUAT': 'Kekuatan Sains',
+    'SOSIAL_KUAT': 'Kekuatan Sosial',
+    'BAHASA_KUAT': 'Kekuatan Bahasa',
+    'TEKNIS_KUAT': 'Kekuatan Teknis',
+    'KOMPUTER_KUAT': 'Kekuatan Komputer',
+    'GRAFIS_KUAT': 'Kekuatan Grafis',
+    'EKONOMI_KUAT': 'Kekuatan Ekonomi',
+    'SIAP_KERJA_TEKNIS': 'Siap Kerja Teknis',
+  };
+
+  String _sapaan() {
+    final jam = DateTime.now().hour;
+    if (jam < 11) return 'Halo, selamat pagi';
+    if (jam < 15) return 'Halo, selamat siang';
+    if (jam < 19) return 'Halo, selamat sore';
+    return 'Halo, selamat malam';
   }
 
   @override
   Widget build(BuildContext context) {
     final pengguna = AuthService.penggunaAktif;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sistem Pakar Pilih Jurusan'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
-            onPressed: () => _logout(context),
+      body: SafeArea(
+        bottom: false,
+        child: FutureBuilder<List<HasilKonsultasi>>(
+          future: RiwayatService.muat(),
+          builder: (context, snapshot) {
+            final daftar = snapshot.data ?? [];
+            final terakhir = daftar.isEmpty ? null : daftar.first;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 110),
+              children: [
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => onPindahTab?.call(4),
+                      child: const AvatarProfil(ukuran: 54),
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _sapaan(),
+                            style: const TextStyle(
+                              color: WarnaAplikasi.teksKedua,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            pengguna?.nama ?? 'Pengguna',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: WarnaAplikasi.teksUtama,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                if (snapshot.connectionState != ConnectionState.done)
+                  const KartuPutih(
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (terakhir == null)
+                  _KartuAjakanKonsultasi(
+                    onMulai: () => onPindahTab?.call(2),
+                  )
+                else
+                  _KartuRekomendasiTerakhir(
+                    hasil: terakhir,
+                    onLihat: () => onTampilkanHasil?.call(terakhir),
+                    onKonsultasiLagi: () => onPindahTab?.call(2),
+                  ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Mau mulai dari mana?',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: WarnaAplikasi.teksUtama,
+                  ),
+                ),
+                const SizedBox(height: 13),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 0.95,
+                  children: [
+                    _MenuDashboard(
+                      ikon: Icons.fact_check_outlined,
+                      warnaLatar: const Color(0xFFDBEAFE),
+                      warnaIkon: WarnaAplikasi.biru,
+                      judul: 'Konsultasi',
+                      keterangan: 'Nilai, minat, dan orientasi karier.',
+                      onTap: () => onPindahTab?.call(2),
+                    ),
+                    _MenuDashboard(
+                      ikon: Icons.menu_book_outlined,
+                      warnaLatar: const Color(0xFFEDE9FE),
+                      warnaIkon: WarnaAplikasi.ungu,
+                      judul: 'Jelajahi Jurusan',
+                      keterangan: '7 pilihan SMA dan SMK.',
+                      onTap: () => onPindahTab?.call(1),
+                    ),
+                    _MenuDashboard(
+                      ikon: Icons.history,
+                      warnaLatar: const Color(0xFFFCE7F3),
+                      warnaIkon: WarnaAplikasi.pink,
+                      judul: 'Riwayat',
+                      keterangan: daftar.isEmpty
+                          ? 'Belum ada hasil konsultasi.'
+                          : '${daftar.length} hasil tersimpan per akun.',
+                      onTap: () => onPindahTab?.call(3),
+                    ),
+                    _MenuDashboard(
+                      ikon: Icons.person_outline,
+                      warnaLatar: const Color(0xFFCCFBF1),
+                      warnaIkon: WarnaAplikasi.teal,
+                      judul: 'Profil Saya',
+                      keterangan: 'Foto dan data akunmu.',
+                      onTap: () => onPindahTab?.call(4),
+                    ),
+                  ],
+                ),
+                if (terakhir != null) ...[
+                  const SizedBox(height: 16),
+                  _KartuProfilKekuatan(
+                    hasil: terakhir,
+                    labelKekuatan: _labelKekuatan,
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _KartuAjakanKonsultasi extends StatelessWidget {
+  final VoidCallback onMulai;
+
+  const _KartuAjakanKonsultasi({required this.onMulai});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: WarnaAplikasi.gradasiRekomendasi,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ChipInfo('MULAI DARI SINI', gelap: true),
+          const SizedBox(height: 14),
+          const Text(
+            'Belum ada rekomendasi',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Isi nilai rapor, minat, dan rencanamu setelah lulus. '
+            'Sistem akan menalar dengan Forward Chaining dan '
+            'memberikan rekomendasi jurusan yang paling cocok.',
+            style: TextStyle(color: Colors.white70, height: 1.55),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: onMulai,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF1D4ED8),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: const Text(
+                'Mulai Konsultasi',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+    );
+  }
+}
+
+class _KartuRekomendasiTerakhir extends StatelessWidget {
+  final HasilKonsultasi hasil;
+  final VoidCallback onLihat;
+  final VoidCallback onKonsultasiLagi;
+
+  const _KartuRekomendasiTerakhir({
+    required this.hasil,
+    required this.onLihat,
+    required this.onKonsultasiLagi,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final utama = hasil.rekomendasiUtama;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: WarnaAplikasi.gradasiRekomendasi,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.school, size: 72, color: Colors.indigo),
-          const SizedBox(height: 12),
-          if (pengguna != null) ...[
-            Text(
-              'Halo, ${pengguna.nama}!',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
+          const ChipInfo('REKOMENDASI TERAKHIR', gelap: true),
+          const SizedBox(height: 14),
+          Text(
+            utama?.nama ?? 'Belum ada rekomendasi pasti',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              height: 1.2,
+              fontWeight: FontWeight.w900,
             ),
-            const SizedBox(height: 8),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            utama == null
+                ? 'Data konsultasi terakhirmu belum cukup kuat untuk '
+                    'memicu aturan jurusan. Coba lengkapi nilai dan '
+                    'minat yang paling kamu kuasai.'
+                : 'Jalur ${utama.jalur} • ${utama.rumpun}',
+            style: const TextStyle(color: Colors.white70, height: 1.55),
+          ),
+          if (hasil.alternatif.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                for (final j in hasil.alternatif)
+                  ChipInfo('Alternatif: ${j.kode}'),
+              ],
+            ),
           ],
-          Text(judulSkripsi,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  onPressed: onLihat,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF1D4ED8),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: const Text(
+                    'Lihat Penjelasan',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onKonsultasiLagi,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white54),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: const Text(
+                    'Konsultasi Lagi',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuDashboard extends StatelessWidget {
+  final IconData ikon;
+  final Color warnaLatar;
+  final Color warnaIkon;
+  final String judul;
+  final String keterangan;
+  final VoidCallback onTap;
+
+  const _MenuDashboard({
+    required this.ikon,
+    required this.warnaLatar,
+    required this.warnaIkon,
+    required this.judul,
+    required this.keterangan,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return KartuPutih(
+      onTap: onTap,
+      padding: const EdgeInsets.all(17),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IkonKotak(ikon: ikon, warnaLatar: warnaLatar, warnaIkon: warnaIkon),
           const SizedBox(height: 12),
-          const Text(
-            'Bingung mau lanjut SMA atau SMK? Isi nilai dan minatmu, '
-            'sistem pakar akan menalar dengan metode Forward Chaining '
-            'dan memberikan rekomendasi jalur dan jurusan yang paling cocok.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            icon: const Icon(Icons.play_arrow),
-            label: const Text('Mulai Konsultasi'),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const KonsultasiScreen()),
+          Text(
+            judul,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: WarnaAplikasi.teksUtama,
             ),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.list),
-            label: const Text('Lihat Daftar Jurusan'),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const DaftarJurusanScreen()),
+          const SizedBox(height: 4),
+          Text(
+            keterangan,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: WarnaAplikasi.teksKedua,
+              fontSize: 12,
+              height: 1.45,
             ),
           ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.history),
-            label: const Text('Riwayat Konsultasi'),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const RiwayatScreen()),
-            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KartuProfilKekuatan extends StatelessWidget {
+  final HasilKonsultasi hasil;
+  final Map<String, String> labelKekuatan;
+
+  const _KartuProfilKekuatan({
+    required this.hasil,
+    required this.labelKekuatan,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final kekuatan = [
+      for (final entri in labelKekuatan.entries)
+        if (hasil.faktaAkhir.contains(entri.key)) entri.value,
+    ];
+    return KartuPutih(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Profil kekuatanmu',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: WarnaAplikasi.teksUtama,
+                  ),
+                ),
+              ),
+              ChipInfo('Forward Chaining'),
+            ],
           ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.group),
-            label: const Text('Tentang Kelompok'),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const TentangScreen()),
-            ),
-          ),
+          const SizedBox(height: 8),
+          if (kekuatan.isEmpty)
+            const Text(
+              'Belum ada fakta kekuatan yang terbentuk dari konsultasi '
+              'terakhir. Lengkapi nilai dan minatmu, lalu konsultasi lagi.',
+              style: TextStyle(
+                color: WarnaAplikasi.teksKedua,
+                height: 1.55,
+              ),
+            )
+          else
+            for (final label in kekuatan)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: WarnaAplikasi.ungu,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.check,
+                        color: Colors.white,
+                        size: 15,
+                      ),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(child: Text(label)),
+                    const Text(
+                      'Terbentuk',
+                      style: TextStyle(
+                        color: WarnaAplikasi.teal,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
         ],
       ),
     );

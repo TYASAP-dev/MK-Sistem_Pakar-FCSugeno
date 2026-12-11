@@ -20,7 +20,7 @@ Future<void> popupSukses(
     builder: (_) => AlertDialog(
       icon: const Icon(Icons.check_circle, color: Colors.green, size: 48),
       title: Text(judul, textAlign: TextAlign.center),
-      content: Text(pesan, textAlign: TextAlign.center),
+      content: pesan.isEmpty ? null : Text(pesan, textAlign: TextAlign.center),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
         FilledButton(
@@ -46,7 +46,7 @@ Future<void> popupGagal(
     builder: (_) => AlertDialog(
       icon: const Icon(Icons.cancel, color: Colors.red, size: 48),
       title: Text(judul, textAlign: TextAlign.center),
-      content: Text(pesan, textAlign: TextAlign.center),
+      content: pesan.isEmpty ? null : Text(pesan, textAlign: TextAlign.center),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
         FilledButton(

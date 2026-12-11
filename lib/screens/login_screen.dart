@@ -3,8 +3,16 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../utils/notifikasi.dart';
 import '../utils/validators.dart';
-import 'home_screen.dart';
+import '../widgets/komponen_ui.dart';
 import 'register_screen.dart';
+import 'shell_utama_screen.dart';
+
+// ============================================================================
+// LOGIN (tampilan mockup: hero gradasi + kartu form)
+// Logika sama seperti sebelumnya: validasi lama, popup sukses/gagal,
+// lalu masuk shell utama. Tombol demo mengisi akun demo presentasi.
+// Tujuan file: lib/screens/login_screen.dart (menimpa yang lama)
+// ============================================================================
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -20,6 +28,13 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _sembunyikanPassword = true;
   bool _sedangProses = false;
 
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _sedangProses = true);
@@ -28,96 +43,193 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() => _sedangProses = false);
     if (error != null) {
-      await popupGagal(context, judul: 'Login Gagal', pesan: error);
+      await popupGagal(
+        context,
+        judul: 'Login Gagal',
+        pesan: error == 'TIDAK_ADA_INTERNET'
+            ? 'Pastikan terhubung ke internet.'
+            : 'Email atau password salah.',
+      );
       return;
     }
     // Popup dulu: login berhasil. Navigasi setelah user tekan OK.
     await popupSukses(
       context,
       judul: 'Login Berhasil',
-      pesan: 'Selamat datang, ${AuthService.penggunaAktif?.nama ?? ''}!',
+      pesan: '',
     );
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const ShellUtamaScreen()),
     );
+  }
+
+  void _loginDemo() {
+    _emailCtrl.text = AuthService.akunDemo.email;
+    _passwordCtrl.text = AuthService.akunDemo.password;
+    _login();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Login')),
       body: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.zero,
           children: [
-            const Icon(Icons.lock, size: 64, color: Colors.indigo),
-            const SizedBox(height: 8),
-            const Text(
-              'Silakan login dulu untuk menggunakan aplikasi.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
+            const HeroGradasi(
+              padding: EdgeInsets.fromLTRB(24, 54, 24, 52),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _LogoKecil(),
+                  SizedBox(height: 20),
+                  Text(
+                    'Temukan jurusan\nyang paling cocok.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 29,
+                      height: 1.12,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  SizedBox(height: 9),
+                  Text(
+                    'Sistem Pakar Forward Chaining untuk rekomendasi '
+                    'jalur dan jurusan SMA/SMK.',
+                    style: TextStyle(color: Colors.white70, height: 1.55),
+                  ),
+                ],
               ),
-              validator: Validators.email,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _passwordCtrl,
-              obscureText: _sembunyikanPassword,
-              decoration: InputDecoration(
-                labelText: 'Password',
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.key),
-                suffixIcon: IconButton(
-                  icon: Icon(_sembunyikanPassword
-                      ? Icons.visibility
-                      : Icons.visibility_off),
-                  onPressed: () => setState(
-                      () => _sembunyikanPassword = !_sembunyikanPassword),
-                ),
-              ),
-              validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Password wajib diisi' : null,
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              icon: const Icon(Icons.login),
-              label: Text(_sedangProses ? 'Memproses...' : 'Login'),
-              onPressed: _sedangProses ? null : _login,
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RegisterScreen()),
-              ),
-              child: const Text('Belum punya akun? Register di sini'),
-            ),
-            const SizedBox(height: 12),
-            const Card(
+            Transform.translate(
+              offset: const Offset(0, -24),
               child: Padding(
-                padding: EdgeInsets.all(12),
-                child: Text(
-                  'Akun demo untuk presentasi:\n'
-                  'Email: demo@sispakar.id\n'
-                  'Password: demo1234',
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: KartuPutih(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Selamat datang kembali',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'Masuk untuk melanjutkan konsultasi dan melihat '
+                        'riwayat rekomendasi kamu.',
+                        style: TextStyle(color: Color(0xFF667085), height: 1.5),
+                      ),
+                      const SizedBox(height: 18),
+                      TextFormField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'Alamat email',
+                          prefixIcon: Icon(Icons.email_outlined),
+                        ),
+                        validator: Validators.email,
+                      ),
+                      const SizedBox(height: 13),
+                      TextFormField(
+                        controller: _passwordCtrl,
+                        obscureText: _sembunyikanPassword,
+                        decoration: InputDecoration(
+                          labelText: 'Kata sandi',
+                          prefixIcon: const Icon(Icons.key_outlined),
+                          suffixIcon: IconButton(
+                            icon: Icon(_sembunyikanPassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined),
+                            onPressed: () => setState(() =>
+                                _sembunyikanPassword = !_sembunyikanPassword),
+                          ),
+                        ),
+                        validator: (v) => (v == null || v.isEmpty)
+                            ? 'Kata sandi wajib diisi'
+                            : null,
+                      ),
+                      const SizedBox(height: 20),
+                      TombolGradasi(
+                        teks: _sedangProses
+                            ? 'Memproses...'
+                            : 'Masuk ke Aplikasi',
+                        ikon: Icons.login,
+                        onPressed: _sedangProses ? null : _login,
+                      ),
+                      const SizedBox(height: 11),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: _sedangProses ? null : _loginDemo,
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: const Text(
+                            'Coba Akun Demo',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          children: [
+                            const Text('Belum punya akun? '),
+                            GestureDetector(
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const RegisterScreen(),
+                                ),
+                              ),
+                              child: const Text(
+                                'Daftar sekarang',
+                                style: TextStyle(
+                                  color: Color(0xFF6D28D9),
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LogoKecil extends StatelessWidget {
+  const _LogoKecil();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Icon(Icons.school, color: Colors.white, size: 34),
     );
   }
 }

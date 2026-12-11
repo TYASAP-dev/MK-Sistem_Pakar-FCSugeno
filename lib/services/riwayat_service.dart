@@ -60,6 +60,8 @@ class RiwayatService {
 
   /// Simpan 1 hasil konsultasi baru (paling atas = paling baru).
   static Future<void> simpan(HasilKonsultasi h) async {
+    // Akun demo tidak menyimpan riwayat sama sekali.
+    if (AuthService.apakahDemo) return;
     final daftar = await muat();
     daftar.insert(0, h);
     final prefs = await SharedPreferences.getInstance();
@@ -71,6 +73,8 @@ class RiwayatService {
 
   /// Muat semua riwayat milik akun yang sedang login.
   static Future<List<HasilKonsultasi>> muat() async {
+    // Akun demo selalu kosong, termasuk sisa data demo lama.
+    if (AuthService.apakahDemo) return [];
     final prefs = await SharedPreferences.getInstance();
     final mentah = prefs.getString(_kunci);
     if (mentah == null) return [];

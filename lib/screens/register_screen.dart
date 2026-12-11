@@ -3,8 +3,17 @@ import 'package:flutter/services.dart';
 
 import '../services/auth_service.dart';
 import '../utils/notifikasi.dart';
+import '../utils/tema_aplikasi.dart';
 import '../utils/validators.dart';
-import 'home_screen.dart';
+import '../widgets/komponen_ui.dart';
+import 'shell_utama_screen.dart';
+
+// ============================================================================
+// REGISTER (tampilan mockup: hero gradasi + kartu form)
+// Logika sama seperti sebelumnya: validasi lengkap, checkbox persetujuan,
+// popup sukses/gagal, dan auto-login setelah register berhasil.
+// Tujuan file: lib/screens/register_screen.dart (menimpa yang lama)
+// ============================================================================
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -24,6 +33,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _setuju = false;
   String? _errorSetuju;
   bool _sedangProses = false;
+
+  @override
+  void dispose() {
+    _namaCtrl.dispose();
+    _emailCtrl.dispose();
+    _hpCtrl.dispose();
+    _passwordCtrl.dispose();
+    _konfirmasiCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _register() async {
     setState(() => _errorSetuju =
@@ -51,7 +70,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     setState(() => _sedangProses = false);
     if (error != null) {
-      await popupGagal(context, judul: 'Register Gagal', pesan: error);
+      await popupGagal(
+        context,
+        judul: 'Register Gagal',
+        pesan: error == 'TIDAK_ADA_INTERNET'
+            ? 'Pastikan terhubung ke internet.'
+            : error,
+      );
       if (!mounted) return;
       return;
     }
@@ -65,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const ShellUtamaScreen()),
       (route) => false,
     );
   }
@@ -73,111 +98,230 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Register')),
       body: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.zero,
           children: [
-            TextFormField(
-              controller: _namaCtrl,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nama Lengkap',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
+            HeroGradasi(
+              padding: const EdgeInsets.fromLTRB(16, 44, 24, 52),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    tooltip: 'Kembali',
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Buat akun\nbarumu.',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 29,
+                            height: 1.12,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        SizedBox(height: 9),
+                        Text(
+                          'Akun tersimpan online, riwayat konsultasi '
+                          'mengikuti akunmu.',
+                          style: TextStyle(color: Colors.white70, height: 1.55),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              validator: Validators.nama,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
-              ),
-              validator: Validators.email,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _hpCtrl,
-              keyboardType: TextInputType.phone,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                labelText: 'Nomor HP (WhatsApp)',
-                hintText: 'Contoh: 081234567890',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.phone),
-              ),
-              validator: Validators.noHp,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _passwordCtrl,
-              obscureText: _sembunyikanPassword,
-              decoration: InputDecoration(
-                labelText: 'Password',
-                hintText: 'Minimal 8 karakter, ada huruf dan angka',
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.key),
-                suffixIcon: IconButton(
-                  icon: Icon(_sembunyikanPassword
-                      ? Icons.visibility
-                      : Icons.visibility_off),
-                  onPressed: () => setState(
-                      () => _sembunyikanPassword = !_sembunyikanPassword),
+            Transform.translate(
+              offset: const Offset(0, -24),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                child: KartuPutih(
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: _namaCtrl,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama lengkap',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                        validator: Validators.nama,
+                      ),
+                      const SizedBox(height: 13),
+                      TextFormField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'Alamat email',
+                          prefixIcon: Icon(Icons.email_outlined),
+                        ),
+                        validator: Validators.emailGmail,
+                      ),
+                      const SizedBox(height: 13),
+                      TextFormField(
+                        controller: _hpCtrl,
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Nomor HP (WhatsApp)',
+                          hintText: 'Contoh: 081234567890',
+                          prefixIcon: Icon(Icons.phone_outlined),
+                        ),
+                        validator: Validators.noHp,
+                      ),
+                      const SizedBox(height: 13),
+                      TextFormField(
+                        controller: _passwordCtrl,
+                        obscureText: _sembunyikanPassword,
+                        decoration: InputDecoration(
+                          labelText: 'Kata sandi',
+                          prefixIcon: const Icon(Icons.key_outlined),
+                          suffixIcon: IconButton(
+                            icon: Icon(_sembunyikanPassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined),
+                            onPressed: () => setState(() =>
+                                _sembunyikanPassword = !_sembunyikanPassword),
+                          ),
+                        ),
+                        validator: Validators.password,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      // Persyaratan kata sandi di BAWAH kolomnya
+                      // (bukan di dalam kotak), tercentang otomatis
+                      // saat syaratnya terpenuhi.
+                      const SizedBox(height: 8),
+                      _SyaratSandi(
+                        terpenuhi: _passwordCtrl.text.length >= 8,
+                        teks: 'Minimal 8 karakter',
+                      ),
+                      _SyaratSandi(
+                        terpenuhi:
+                            RegExp(r'[A-Z]').hasMatch(_passwordCtrl.text),
+                        teks: 'Memiliki 1 huruf besar',
+                      ),
+                      _SyaratSandi(
+                        terpenuhi: RegExp(r'[^a-zA-Z0-9]')
+                            .hasMatch(_passwordCtrl.text),
+                        teks: 'Memiliki 1 simbol (contoh: ! @ # \$ %)',
+                      ),
+                      const SizedBox(height: 13),
+                      TextFormField(
+                        controller: _konfirmasiCtrl,
+                        obscureText: _sembunyikanPassword,
+                        decoration: const InputDecoration(
+                          labelText: 'Konfirmasi kata sandi',
+                          prefixIcon: Icon(Icons.key_outlined),
+                        ),
+                        // Konfirmasi hanya divalidasi kesamaannya.
+                        validator: (v) => (v ?? '') != _passwordCtrl.text
+                            ? 'Kata sandi tidak sama'
+                            : null,
+                      ),
+                      CheckboxListTile(
+                        value: _setuju,
+                        onChanged: (v) => setState(() {
+                          _setuju = v ?? false;
+                          if (_setuju) _errorSetuju = null;
+                        }),
+                        title: const Text(
+                          'Saya menyetujui data yang saya isi adalah benar '
+                          'dan boleh dipakai untuk keperluan konsultasi di '
+                          'aplikasi ini.',
+                          style: TextStyle(fontSize: 13, height: 1.45),
+                        ),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      if (_errorSetuju != null)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _errorSetuju!,
+                            style: TextStyle(
+                              color: Colors.red.shade700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 14),
+                      TombolGradasi(
+                        teks:
+                            _sedangProses ? 'Memproses...' : 'Daftar dan Masuk',
+                        ikon: Icons.app_registration,
+                        onPressed: _sedangProses ? null : _register,
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        children: [
+                          const Text('Sudah punya akun? '),
+                          GestureDetector(
+                            onTap: () => Navigator.pop(context),
+                            child: const Text(
+                              'Masuk',
+                              style: TextStyle(
+                                color: Color(0xFF6D28D9),
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              validator: Validators.password,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _konfirmasiCtrl,
-              obscureText: _sembunyikanPassword,
-              decoration: const InputDecoration(
-                labelText: 'Konfirmasi Password',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.key_outlined),
-              ),
-              // Dibandingkan dengan isi password SAAT tombol ditekan
-              // (dibaca langsung dari controller, bukan hasil build lama).
-              validator: (v) {
-                if ((v ?? '').isEmpty) {
-                  return 'Konfirmasi password wajib diisi';
-                }
-                if (v != _passwordCtrl.text) {
-                  return 'Konfirmasi password tidak sama';
-                }
-                return null;
-              },
-            ),
-            CheckboxListTile(
-              value: _setuju,
-              onChanged: (v) => setState(() {
-                _setuju = v ?? false;
-                if (_setuju) _errorSetuju = null;
-              }),
-              title: const Text(
-                'Saya menyetujui data yang saya isi adalah benar dan '
-                'boleh dipakai untuk keperluan konsultasi di aplikasi ini.',
-              ),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-            ),
-            if (_errorSetuju != null)
-              Text(_errorSetuju!,
-                  style: TextStyle(color: Colors.red.shade700, fontSize: 12)),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              icon: const Icon(Icons.app_registration),
-              label: Text(_sedangProses ? 'Memproses...' : 'Register'),
-              onPressed: _sedangProses ? null : _register,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Satu baris persyaratan kata sandi di bawah kolom kata sandi:
+/// centang hijau kalau terpenuhi, lingkaran abu-abu kalau belum.
+class _SyaratSandi extends StatelessWidget {
+  final bool terpenuhi;
+  final String teks;
+
+  const _SyaratSandi({required this.terpenuhi, required this.teks});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 3),
+      child: Row(
+        children: [
+          Icon(
+            terpenuhi ? Icons.check_circle : Icons.circle_outlined,
+            size: 16,
+            color:
+                terpenuhi ? const Color(0xFF22C55E) : WarnaAplikasi.teksKedua,
+          ),
+          const SizedBox(width: 7),
+          Text(
+            teks,
+            style: TextStyle(
+              fontSize: 12,
+              color:
+                  terpenuhi ? const Color(0xFF15803D) : WarnaAplikasi.teksKedua,
+            ),
+          ),
+        ],
       ),
     );
   }
