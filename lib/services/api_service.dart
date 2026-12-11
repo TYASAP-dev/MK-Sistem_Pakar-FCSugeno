@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../logic/topsis.dart';
 import '../models/models.dart';
 
 // ============================================================================
@@ -45,13 +46,15 @@ class ApiService {
   /// Simpan hasil konsultasi ke Supabase.
   /// [penggunaId] = id akun yang login (null untuk akun demo/tamu),
   /// supaya riwayat terhubung ke tabel akun_pengguna lewat foreign key.
-  static Future<void> simpanHasil(HasilKonsultasi h, {int? penggunaId}) async {
+  static Future<void> simpanHasil(HasilKonsultasi h,
+      {int? penggunaId, InputSiswa? input}) async {
     // RPC ini mengisi riwayat_konsultasi sekaligus tabel relasinya
     // (fakta_konsultasi, aturan_terpicu_konsultasi, dan
     // rekomendasi_alternatif_konsultasi) dalam satu transaksi.
     final res = await http
         .post(
-          Uri.parse('$supabaseUrl/rest/v1/rpc/simpan_riwayat_konsultasi'),
+          Uri.parse(
+              '$supabaseUrl/rest/v1/rpc/simpan_riwayat_konsultasi_lengkap'),
           headers: _headers,
           body: jsonEncode({
             'p_id_akun': penggunaId,
@@ -65,6 +68,24 @@ class ApiService {
             'p_daftar_kode_fakta_akhir': h.faktaAkhir.toList(),
             'p_daftar_kode_aturan_terpicu':
                 h.aturanTerpicu.map((a) => a.id).toList(),
+            'p_skor_sugeno': h.skorSugeno,
+            'p_kategori_sugeno': h.kategoriSugeno,
+            'p_peringkat_topsis': h.peringkatTopsis
+                .map((t) => {
+                      'kode_jurusan': t.kode,
+                      'nilai_vi': t.nilaiVi,
+                      'peringkat': t.peringkat,
+                    })
+                .toList(),
+            'p_bobot_kriteria': input == null
+                ? []
+                : [
+                    for (var i = 0; i < 6; i++)
+                      {
+                        'kode_kriteria': 'K${i + 1}',
+                        'bobot': bobotAdaptif(input)[i],
+                      }
+                  ],
           }),
         )
         .timeout(const Duration(seconds: 8));

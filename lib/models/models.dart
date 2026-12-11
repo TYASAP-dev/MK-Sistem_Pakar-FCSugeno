@@ -46,6 +46,19 @@ class Aturan {
 }
 
 /// Hasil satu kali konsultasi.
+/// Satu baris peringkat TOPSIS (Khalidzah dkk. 2025).
+class PeringkatTopsis {
+  final String kode;
+  final String nama;
+  final double nilaiVi; // 0..1, makin besar makin dekat solusi ideal
+  final int peringkat;
+  const PeringkatTopsis(
+      {required this.kode,
+      required this.nama,
+      required this.nilaiVi,
+      required this.peringkat});
+}
+
 class HasilKonsultasi {
   final String namaSiswa;
   final Jurusan? rekomendasiUtama;
@@ -54,6 +67,9 @@ class HasilKonsultasi {
   final List<Aturan>
       aturanTerpicu; // jejak penalaran (buat ditampilkan ke dosen)
   final DateTime waktu;
+  final double? skorSugeno; // 0..1, Fuzzy Sugeno (Heri dkk. 2026)
+  final String? kategoriSugeno;
+  final List<PeringkatTopsis> peringkatTopsis;
 
   HasilKonsultasi({
     required this.namaSiswa,
@@ -62,6 +78,9 @@ class HasilKonsultasi {
     required this.faktaAkhir,
     required this.aturanTerpicu,
     required this.waktu,
+    this.skorSugeno,
+    this.kategoriSugeno,
+    this.peringkatTopsis = const [],
   });
 }
 

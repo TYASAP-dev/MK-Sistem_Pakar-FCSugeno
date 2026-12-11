@@ -118,6 +118,81 @@ class HasilScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (hasil.skorSugeno != null) ...[
+                    KartuPutih(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Skor Kecocokan (Fuzzy Sugeno)',
+                              style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface)),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${(hasil.skorSugeno! * 100).toStringAsFixed(1)}% • '
+                            'Kategori ${hasil.kategoriSugeno ?? '-'}',
+                            style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                color: Theme.of(context).colorScheme.primary),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                              'Dihitung dari rata-rata nilai, minat teori, dan minat praktik '
+                              'dengan 27 aturan Sugeno orde-nol (Heri dkk. 2026).',
+                              style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  height: 1.6)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  if (hasil.peringkatTopsis.isNotEmpty) ...[
+                    KartuPutih(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Peringkat Jurusan (TOPSIS)',
+                              style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface)),
+                          const SizedBox(height: 8),
+                          for (final t in hasil.peringkatTopsis)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Row(children: [
+                                Text('${t.peringkat}. ',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w800)),
+                                Expanded(child: Text(t.nama)),
+                                Text('Vi ${t.nilaiVi.toStringAsFixed(3)}',
+                                    style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant)),
+                              ]),
+                            ),
+                          const SizedBox(height: 6),
+                          Text(
+                              '6 kriteria berbobot adaptif (Khalidzah dkk. 2025). '
+                              'Rekomendasi utama tetap dari Forward Chaining.',
+                              style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  height: 1.6)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   if (utama == null)
                     KartuPutih(
                       child: Column(

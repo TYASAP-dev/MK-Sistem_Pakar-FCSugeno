@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../logic/forward_chaining.dart';
+import '../logic/fuzzy_sugeno.dart';
+import '../logic/topsis.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
@@ -147,7 +149,32 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     _input.nilaiBahasaInggris = int.parse(_bIngCtrl.text);
     _input.nilaiInformatika = int.parse(_infoCtrl.text);
     _input.nilaiSeni = int.parse(_seniCtrl.text);
-    final hasil = jalankanForwardChaining(_input);
+    final hasilFc = jalankanForwardChaining(_input);
+    // FC menentukan rekomendasi (Wardani 2022), Sugeno memberi skor
+    // kecocokan (Heri 2026), TOPSIS memberi peringkat (Khalidzah 2025).
+    final rataRata = (_input.nilaiMatematika +
+            _input.nilaiIpa +
+            _input.nilaiIps +
+            _input.nilaiBahasaIndonesia +
+            _input.nilaiBahasaInggris +
+            _input.nilaiInformatika +
+            _input.nilaiSeni) /
+        7;
+    final sugeno = hitungSugeno(
+        nilaiRataRata: rataRata,
+        minatTeori: _input.minatTeori,
+        minatPraktik: _input.minatPraktik);
+    final hasil = HasilKonsultasi(
+      namaSiswa: hasilFc.namaSiswa,
+      rekomendasiUtama: hasilFc.rekomendasiUtama,
+      alternatif: hasilFc.alternatif,
+      faktaAkhir: hasilFc.faktaAkhir,
+      aturanTerpicu: hasilFc.aturanTerpicu,
+      waktu: hasilFc.waktu,
+      skorSugeno: sugeno.skor,
+      kategoriSugeno: sugeno.kategori,
+      peringkatTopsis: hitungTopsis(_input),
+    );
     final demo = AuthService.apakahDemo;
     var tersimpanOnline = false;
     if (!demo) {
@@ -158,7 +185,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       tersimpanOnline = true;
       try {
         await ApiService.simpanHasil(hasil,
-            penggunaId: AuthService.penggunaAktif?.id);
+            penggunaId: AuthService.penggunaAktif?.id, input: _input);
       } catch (_) {
         tersimpanOnline = false;
       }
