@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'services/api_service.dart';
+import 'backend/layanan/api.dart';
 
-import 'screens/splash_screen.dart';
-import 'services/tema_service.dart';
-import 'utils/tema_aplikasi.dart';
+import 'frontend/screen/auth/splash.dart';
+import 'frontend/tema/tema.dart';
 
 // ============================================================================
 // TITIK MASUK APLIKASI
@@ -35,7 +34,7 @@ class SistemPakarApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: TemaService.mode,
       builder: (context, modeTema, _) => MaterialApp(
-        title: 'ArahMasaDepan',
+        title: 'Sistem Pakar Pilih Jurusan',
         debugShowCheckedModeBanner: false,
         theme: buatTemaAplikasi(),
         darkTheme: buatTemaAplikasiGelap(),
