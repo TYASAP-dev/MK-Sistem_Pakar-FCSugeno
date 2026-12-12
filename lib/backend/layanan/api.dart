@@ -21,8 +21,7 @@ import '../data/model.dart';
 
 class ApiService {
   static const String supabaseUrl = 'https://uqsuxoneqttzfqgpulkn.supabase.co';
-  static const String supabaseAnonKey =
-      'sb_publishable_lgmLODnb4TpgzrDQrVUsjg_3RAlvMLK';
+  static const String supabaseAnonKey = 'sb_publishable_lgmLODnb4TpgzrDQrVUsjg_3RAlvMLK';
 
   static Map<String, String> get _headers => {
         'apikey': supabaseAnonKey,
