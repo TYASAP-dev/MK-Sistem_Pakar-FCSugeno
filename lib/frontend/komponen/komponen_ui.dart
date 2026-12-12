@@ -225,11 +225,18 @@ class AvatarProfil extends StatefulWidget {
   /// abu-abu = aplikasi di latar belakang.
   final bool tampilkanStatusOnline;
 
+  /// Badge pensil di kanan bawah foto (pengganti dot online di
+  /// Edit Profil). [onBadgeEdit] dipanggil saat badge/foto dipencet.
+  final bool tampilkanBadgeEdit;
+  final VoidCallback? onBadgeEdit;
+
   const AvatarProfil({
     super.key,
     this.ukuran = 54,
     this.penandaMuatUlang,
     this.tampilkanStatusOnline = true,
+    this.tampilkanBadgeEdit = false,
+    this.onBadgeEdit,
   });
 
   @override
@@ -334,6 +341,43 @@ class _AvatarProfilState extends State<AvatarProfil>
           ),
           child: ClipOval(child: isi),
         );
+        if (widget.tampilkanBadgeEdit) {
+          final badge = (ukuran * 0.34).clamp(26.0, 40.0);
+          return GestureDetector(
+            onTap: widget.onBadgeEdit,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                avatar,
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: badge,
+                    height: badge,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: WarnaAplikasi.gradasiTombol,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.edit,
+                      color: Colors.white,
+                      size: badge * 0.48,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
         if (!widget.tampilkanStatusOnline) return avatar;
         // Dot status online di pojok kanan bawah foto profil,
         // standar seperti WhatsApp/Instagram.
@@ -382,6 +426,7 @@ class BarisMenu extends StatelessWidget {
   final String judul;
   final String keterangan;
   final VoidCallback? onTap;
+  final Widget? trailing;
 
   const BarisMenu({
     super.key,
@@ -389,8 +434,9 @@ class BarisMenu extends StatelessWidget {
     required this.warnaLatar,
     required this.warnaIkon,
     required this.judul,
-    required this.keterangan,
+    this.keterangan = '',
     this.onTap,
+    this.trailing,
   });
 
   @override
@@ -421,18 +467,22 @@ class BarisMenu extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  SizedBox(height: 2),
-                  Text(
-                    keterangan,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 12,
+                  if (keterangan.isNotEmpty) ...[
+                    SizedBox(height: 2),
+                    Text(
+                      keterangan,
+                      style: TextStyle(
+                        color:
+                            Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Color(0xFF98A2B3)),
+            trailing ??
+                const Icon(Icons.chevron_right, color: Color(0xFF98A2B3)),
           ],
         ),
       ),

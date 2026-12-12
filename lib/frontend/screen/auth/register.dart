@@ -6,6 +6,7 @@ import '../../komponen/notifikasi.dart';
 import '../../../backend/data/validator.dart';
 import '../../komponen/komponen_ui.dart';
 import '../main_container.dart';
+import '../profil/atur_password.dart';
 
 // ============================================================================
 // REGISTER (tampilan mockup: hero gradasi + kartu form)
@@ -111,6 +112,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     await popupSukses(context, judul: 'Login Berhasil', pesan: '');
     if (!mounted) return;
+    if (!(AuthService.penggunaAktif?.punyaPassword ?? true)) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const AturPasswordScreen(bolehNanti: true),
+        ),
+      );
+      if (!mounted) return;
+    }
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const ShellUtamaScreen()),

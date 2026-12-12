@@ -3,25 +3,37 @@ import 'package:flutter/material.dart';
 import '../../../backend/layanan/auth.dart';
 import '../../tema/tema.dart';
 import '../../komponen/komponen_ui.dart';
+import 'atur_password.dart';
 
 // ============================================================================
-// KEAMANAN AKUN (informasi saja)
-// Menjelaskan status keamanan yang memang sudah berjalan: kata sandi
-// ter-hash bcrypt, akses tabel akun hanya lewat RPC, riwayat terhubung
-// per akun, foto profil di Supabase Storage terhubung ke akun, dan
-// data sensitif tidak bisa dibaca publik.
-// Tidak ada form ganti kata sandi di sini karena belum ada RPC-nya;
-// aplikasi tidak membuat form palsu yang mengaku berhasil.
-// Tujuan file: lib/screens/keamanan_akun_screen.dart (file baru)
+// KEAMANAN AKUN
+// Diakses dari Profil dan Edit Profil. Isinya ringkas: status akun,
+// buat/ganti password (SQL 14), dan poin keamanan yang berjalan.
+// Tujuan file: lib/frontend/screen/profil/keamanan.dart
 // ============================================================================
 
-class KeamananAkunScreen extends StatelessWidget {
+class KeamananAkunScreen extends StatefulWidget {
   const KeamananAkunScreen({super.key});
+
+  @override
+  State<KeamananAkunScreen> createState() => _KeamananAkunScreenState();
+}
+
+class _KeamananAkunScreenState extends State<KeamananAkunScreen> {
+  Future<void> _bukaAturPassword() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AturPasswordScreen()),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final pengguna = AuthService.penggunaAktif;
-    final akunDemo = pengguna?.email == AuthService.akunDemo.email;
+    final demo = AuthService.apakahDemo;
+    final belumPunyaPassword = !demo && !(pengguna?.punyaPassword ?? true);
     return Scaffold(
       appBar: AppBar(title: const Text('Keamanan Akun')),
       body: ListView(
@@ -42,107 +54,72 @@ class KeamananAkunScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Status akun',
+                        pengguna?.email ?? '',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        akunDemo
-                            ? 'Akun demo lokal untuk presentasi, tidak '
-                                'tersimpan di database.'
-                            : 'Terhubung ke Supabase sebagai '
-                                '${pengguna?.email ?? ''}.',
+                        demo
+                            ? 'Akun demo, tidak tersimpan di database.'
+                            : belumPunyaPassword
+                                ? 'Login lewat Google, belum punya password.'
+                                : 'Password aktif.',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant,
                           height: 1.5,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const ChipInfo('Aman'),
+                if (!demo && !belumPunyaPassword) const ChipInfo('Aman'),
               ],
             ),
           ),
+          if (!demo) ...[
+            const SizedBox(height: 14),
+            KartuPutih(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: BarisMenu(
+                ikon: Icons.key_outlined,
+                warnaLatar: const Color(0xFFFEF3C7),
+                warnaIkon: const Color(0xFFD97706),
+                judul: belumPunyaPassword ? 'Buat Password' : 'Ganti Password',
+                keterangan: belumPunyaPassword
+                    ? 'Supaya bisa login tanpa Google juga'
+                    : 'Perbarui password akunmu',
+                onTap: _bukaAturPassword,
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           KartuPutih(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Yang sudah berjalan',
+                  'Keamanan yang berjalan',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 const _PoinKeamanan(
-                  'Kata sandi tidak disimpan sebagai teks biasa, '
-                  'melainkan hash bcrypt di database.',
-                ),
-                const _PoinKeamanan(
-                  'Tabel akun tidak bisa dibaca atau ditulis langsung '
-                  'dari aplikasi; register dan login lewat fungsi RPC.',
+                  'Password tersimpan sebagai hash bcrypt, bukan teks biasa.',
                 ),
                 const _PoinKeamanan(
-                  'Riwayat konsultasi terhubung ke akun pemiliknya dan '
-                  'tidak bisa dibaca publik.',
+                  'Data akun dan riwayat hanya bisa diakses lewat fungsi '
+                  'server, tidak bisa dibaca publik.',
                 ),
                 const _PoinKeamanan(
-                  'Cache sesi di HP hanya berisi profil, tanpa kata sandi.',
-                ),
-                _PoinKeamanan(
-                  akunDemo
-                      ? 'Foto profil akun demo hanya tersimpan lokal '
-                          'di HP ini.'
-                      : 'Foto profil tersimpan di Supabase Storage '
-                          'dan URL-nya terhubung ke akunmu di '
-                          'database, jadi ikut saat login di HP lain.',
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          KartuPutih(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IkonKotak(
-                  ikon: Icons.key_outlined,
-                  warnaLatar: Color(0xFFFEF3C7),
-                  warnaIkon: Color(0xFFD97706),
-                ),
-                SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Ganti kata sandi',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Fitur ini belum tersedia karena belum ada fungsi '
-                        'ganti kata sandi di database. Halaman ini sengaja '
-                        'tidak menampilkan form yang seolah-olah berhasil.',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          height: 1.55,
-                        ),
-                      ),
-                    ],
-                  ),
+                  'Sesi di HP hanya menyimpan profil, tanpa password.',
                 ),
               ],
             ),
@@ -174,7 +151,7 @@ class _PoinKeamanan extends StatelessWidget {
             ),
             child: const Icon(Icons.check, color: Colors.white, size: 15),
           ),
-          SizedBox(width: 11),
+          const SizedBox(width: 11),
           Expanded(
             child: Text(
               teks,

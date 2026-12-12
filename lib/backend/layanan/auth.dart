@@ -41,6 +41,10 @@ class AkunPengguna {
   // disimpan ke cache sesi dan tidak pernah datang dari server.
   final String password;
 
+  /// false hanya untuk akun yang dibuat lewat login Google dan belum
+  /// membuat password sendiri (SQL 14). Akun manual selalu true.
+  final bool punyaPassword;
+
   const AkunPengguna({
     this.id,
     required this.nama,
@@ -48,6 +52,7 @@ class AkunPengguna {
     required this.noHp,
     this.urlFotoProfil,
     this.password = '',
+    this.punyaPassword = true,
   });
 
   AkunPengguna salinDenganUrlFotoProfil(String? url) => AkunPengguna(
@@ -57,6 +62,17 @@ class AkunPengguna {
         noHp: noHp,
         urlFotoProfil: url,
         password: password,
+        punyaPassword: punyaPassword,
+      );
+
+  AkunPengguna salinDenganPunyaPassword(bool nilai) => AkunPengguna(
+        id: id,
+        nama: nama,
+        email: email,
+        noHp: noHp,
+        urlFotoProfil: urlFotoProfil,
+        password: password,
+        punyaPassword: nilai,
       );
 
   // Cache sesi di HP: profil saja, TANPA password.
@@ -66,6 +82,7 @@ class AkunPengguna {
         'email': email,
         'noHp': noHp,
         'url_foto_profil': urlFotoProfil,
+        'punya_password': punyaPassword,
       };
 
   factory AkunPengguna.fromJson(Map<String, dynamic> j) => AkunPengguna(
@@ -75,6 +92,9 @@ class AkunPengguna {
         // 'noHp' dari cache lokal, 'nomor_telepon' dari Supabase
         noHp: j['noHp'] ?? j['no_hp'] ?? j['nomor_telepon'] ?? '',
         urlFotoProfil: (j['foto_profil'] ?? j['url_foto_profil']) as String?,
+        // Cache lama / server sebelum SQL 14 tidak punya penanda ini;
+        // anggap sudah punya password supaya tidak diminta membuat.
+        punyaPassword: j['punya_password'] as bool? ?? true,
       );
 }
 
@@ -134,8 +154,10 @@ class AuthService {
         if (res.body.contains('EMAIL_SUDAH_TERDAFTAR')) {
           return 'Email sudah terdaftar, silakan login';
         }
-        if (res.body.contains('KATA_SANDI_TERLALU_PENDEK')) {
-          return 'Password minimal 6 karakter';
+        if (res.body.contains('KATA_SANDI_TIDAK_MEMENUHI_SYARAT') ||
+            res.body.contains('KATA_SANDI_TERLALU_PENDEK')) {
+          return 'Password minimal 8 karakter, ada 1 huruf besar '
+              'dan 1 simbol';
         }
         if (res.body.contains('NOMOR_TELEPON_TIDAK_VALID')) {
           return 'Nomor HP tidak valid, pakai format 08xxxxxxxxxx';
@@ -373,6 +395,93 @@ class AuthService {
       return 'TIDAK_ADA_INTERNET';
     } catch (_) {
       return 'Login Google gagal. Coba lagi ya.';
+    }
+  }
+
+  /// Buat password pertama untuk akun Google yang belum punya
+  /// password (RPC buat_password, SQL 14). Mengembalikan null kalau
+  /// berhasil, pesan error ramah, atau 'TIDAK_ADA_INTERNET'.
+  /// Setelah berhasil, akun bisa login manual dengan email + password.
+  static Future<String?> buatPassword(String passwordBaru) async {
+    final akun = penggunaAktif;
+    if (akun == null || akun.id == null) {
+      return 'Akun demo tidak bisa membuat password';
+    }
+    try {
+      final res = await http
+          .post(
+            Uri.parse(
+                '${ApiService.supabaseUrl}/rest/v1/rpc/buat_password'),
+            headers: _headers,
+            body: jsonEncode({
+              'p_id_pengguna': akun.id,
+              'p_password_baru': passwordBaru,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 300) {
+        if (res.body.contains('SUDAH_PUNYA_PASSWORD')) {
+          await _simpanSesi(akun.salinDenganPunyaPassword(true));
+          return 'Akun ini sudah punya password';
+        }
+        if (res.body.contains('KATA_SANDI_TIDAK_MEMENUHI_SYARAT')) {
+          return 'Password minimal 8 karakter, ada 1 huruf besar '
+              'dan 1 simbol';
+        }
+        throw Exception('HTTP ${res.statusCode}');
+      }
+      await _simpanSesi(akun.salinDenganPunyaPassword(true));
+      return null;
+    } catch (_) {
+      return 'TIDAK_ADA_INTERNET';
+    }
+  }
+
+  /// Ganti password akun yang sudah punya password (RPC
+  /// ganti_password, SQL 14). Password lama diverifikasi server.
+  /// Mengembalikan null kalau berhasil, pesan error ramah, atau
+  /// 'TIDAK_ADA_INTERNET'.
+  static Future<String?> gantiPassword({
+    required String passwordLama,
+    required String passwordBaru,
+  }) async {
+    final akun = penggunaAktif;
+    if (akun == null || akun.id == null) {
+      return 'Akun demo tidak bisa mengganti password';
+    }
+    try {
+      final res = await http
+          .post(
+            Uri.parse(
+                '${ApiService.supabaseUrl}/rest/v1/rpc/ganti_password'),
+            headers: _headers,
+            body: jsonEncode({
+              'p_id_pengguna': akun.id,
+              'p_password_lama': passwordLama,
+              'p_password_baru': passwordBaru,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 300) {
+        if (res.body.contains('PASSWORD_LAMA_SALAH')) {
+          return 'Password lama salah';
+        }
+        if (res.body.contains('PASSWORD_BARU_SAMA')) {
+          return 'Password baru tidak boleh sama dengan password lama';
+        }
+        if (res.body.contains('KATA_SANDI_TIDAK_MEMENUHI_SYARAT')) {
+          return 'Password minimal 8 karakter, ada 1 huruf besar '
+              'dan 1 simbol';
+        }
+        if (res.body.contains('BELUM_PUNYA_PASSWORD')) {
+          await _simpanSesi(akun.salinDenganPunyaPassword(false));
+          return 'Akun ini belum punya password, buat dulu ya';
+        }
+        throw Exception('HTTP ${res.statusCode}');
+      }
+      return null;
+    } catch (_) {
+      return 'TIDAK_ADA_INTERNET';
     }
   }
 

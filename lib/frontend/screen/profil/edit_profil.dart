@@ -7,6 +7,7 @@ import '../../komponen/notifikasi.dart';
 import '../../tema/tema.dart';
 import '../../../backend/data/validator.dart';
 import '../../komponen/komponen_ui.dart';
+import 'keamanan.dart';
 
 // ============================================================================
 // EDIT PROFIL
@@ -82,9 +83,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     await popupSukses(
       context,
       judul: 'Foto Profil Terpasang',
-      pesan: 'Foto profilmu sudah tersimpan di Supabase Storage dan '
-          'URL-nya tercatat di akunmu, jadi ikut tampil saat '
-          'login di HP lain.',
+      pesan: '',
     );
   }
 
@@ -116,9 +115,60 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     await popupSukses(
       context,
       judul: 'Foto Profil Dihapus',
-      pesan: 'Foto sudah dihapus dan avatar kembali memakai '
-          'inisial namamu.',
+      pesan: '',
     );
+  }
+
+  /// Pilihan foto dari badge pensil: tambah bila belum ada foto,
+  /// ganti + hapus bila sudah ada.
+  Future<void> _bukaPilihanFoto() async {
+    if (_sedangProses || _demo) return;
+    final adaFotoOnline =
+        (AuthService.penggunaAktif?.urlFotoProfil ?? '').isNotEmpty;
+    final pathLokal = await FotoProfilService.muatPath();
+    if (!mounted) return;
+    final adaFoto = adaFotoOnline || pathLokal != null;
+    final pilihan = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(
+                  adaFoto ? 'Ganti Foto Profil' : 'Tambah Foto Profil',
+                ),
+                onTap: () => Navigator.pop(context, 'pilih'),
+              ),
+              if (adaFoto)
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  title: Text(
+                    'Hapus Foto Profil',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(context, 'hapus'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (pilihan == 'pilih') {
+      await _pilihFoto();
+    } else if (pilihan == 'hapus') {
+      await _hapusFoto();
+    }
   }
 
   Future<void> _simpanProfil() async {
@@ -153,8 +203,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     await popupSukses(
       context,
       judul: 'Profil Berhasil Diperbarui',
-      pesan: 'Nama, email, dan nomor HP kamu sudah tersimpan '
-          'di database.',
+      pesan: '',
     );
   }
 
@@ -183,10 +232,8 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pengguna = AuthService.penggunaAktif;
-    final adaFotoOnline = (pengguna?.urlFotoProfil ?? '').isNotEmpty;
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit Profil')),
+      appBar: AppBar(title: const Text('Profil Saya')),
       body: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -197,10 +244,13 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               child: AvatarProfil(
                 ukuran: 112,
                 penandaMuatUlang: _penandaFoto,
+                tampilkanStatusOnline: false,
+                tampilkanBadgeEdit: !_demo,
+                onBadgeEdit: _bukaPilihanFoto,
               ),
             ),
-            SizedBox(height: 15),
-            if (_demo)
+            if (_demo) ...[
+              const SizedBox(height: 15),
               Center(
                 child: Text(
                   'Akun demo tidak bisa mengubah profil '
@@ -208,42 +258,6 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
-              )
-            else ...[
-              Center(
-                child: FilledButton.icon(
-                  onPressed: _sedangProses ? null : _pilihFoto,
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Text(
-                    _sedangProses
-                        ? 'Memproses...'
-                        : 'Pilih Foto dari Galeri',
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: WarnaAplikasi.ungu,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-              ),
-              // Tombol hapus hanya kalau memang ada foto terpasang
-              // (online di database atau salinan lokal di HP).
-              FutureBuilder<String?>(
-                key: ValueKey('hapus-$_penandaFoto'),
-                future: FotoProfilService.muatPath(),
-                builder: (context, snapshot) {
-                  final adaFoto = adaFotoOnline || snapshot.data != null;
-                  if (!adaFoto) return const SizedBox.shrink();
-                  return Center(
-                    child: TextButton(
-                      onPressed: _sedangProses ? null : _hapusFoto,
-                      child: const Text('Hapus foto profil'),
-                    ),
-                  );
-                },
               ),
             ],
             const SizedBox(height: 8),
@@ -257,20 +271,6 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
                       color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _demo
-                        ? 'Kamu sedang memakai akun demo. Data ini '
-                            'hanya untuk mencoba aplikasi dan tidak '
-                            'terhubung ke database.'
-                        : 'Nama, email, dan nomor HP bisa kamu ganti '
-                            'di sini. Email harus menggunakan '
-                            '@gmail.com.',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      height: 1.55,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -314,36 +314,26 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
             ),
             const SizedBox(height: 14),
             KartuPutih(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const IkonKotak(
-                    ikon: Icons.info_outline,
-                    warnaLatar: Color(0xFFDBEAFE),
-                    warnaIkon: WarnaAplikasi.biru,
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Text(
-                      _demo
-                          ? 'Akun demo murni untuk mencoba aplikasi: '
-                              'tidak terhubung ke database, tidak '
-                              'menyimpan riwayat konsultasi, dan tidak '
-                              'bisa memasang foto profil.'
-                          : 'Foto profil tersimpan di Supabase Storage '
-                              'dan URL-nya tercatat di tabel '
-                              'akun_pengguna, jadi foto ikut akunmu '
-                              'saat login di HP lain. Foto harus foto '
-                              'diam JPG, JPEG, PNG, atau WEBP; aplikasi '
-                              'memotongnya jadi persegi 1:1 dan '
-                              'mengompresnya maks 1 MB.',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        height: 1.55,
-                      ),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: BarisMenu(
+                ikon: Icons.shield_outlined,
+                warnaLatar: const Color(0xFFEDE9FE),
+                warnaIkon: WarnaAplikasi.ungu,
+                judul: 'Keamanan Akun',
+                keterangan: _demo
+                    ? 'Status akun demo'
+                    : (AuthService.penggunaAktif?.punyaPassword ?? true)
+                        ? 'Ganti password'
+                        : 'Buat password untuk akun Google kamu',
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const KeamananAkunScreen(),
                     ),
-                  ),
-                ],
+                  );
+                  if (mounted) setState(() {});
+                },
               ),
             ),
           ],

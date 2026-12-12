@@ -16,25 +16,10 @@ class TemaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pilihan = <(ThemeMode, IconData, String, String)>[
-      (
-        ThemeMode.light,
-        Icons.light_mode_outlined,
-        'Terang',
-        'Tampilan cerah seperti semula.',
-      ),
-      (
-        ThemeMode.dark,
-        Icons.dark_mode_outlined,
-        'Gelap',
-        'Tampilan gelap, nyaman di mata saat malam.',
-      ),
-      (
-        ThemeMode.system,
-        Icons.brightness_auto_outlined,
-        'Ikuti Sistem',
-        'Mengikuti pengaturan terang/gelap HP kamu.',
-      ),
+    final pilihan = <(ThemeMode, IconData, String)>[
+      (ThemeMode.light, Icons.light_mode_outlined, 'Terang'),
+      (ThemeMode.dark, Icons.dark_mode_outlined, 'Gelap'),
+      (ThemeMode.system, Icons.brightness_auto_outlined, 'Ikuti Sistem'),
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('Tema Aplikasi')),
@@ -69,19 +54,9 @@ class TemaScreen extends StatelessWidget {
                         pilihan[i].$3,
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      subtitle: Text(pilihan[i].$4),
                     ),
                   ],
                 ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Pintasan matahari/bulan di Beranda hanya berganti '
-              'Terang dan Gelap. Pilihan Ikuti Sistem ada di sini.',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                height: 1.55,
               ),
             ),
           ],

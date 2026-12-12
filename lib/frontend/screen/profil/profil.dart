@@ -6,7 +6,6 @@ import '../../../backend/layanan/riwayat.dart';
 import '../../tema/tema.dart';
 import '../../komponen/komponen_ui.dart';
 import 'edit_profil.dart';
-import 'keamanan.dart';
 import '../auth/login.dart';
 import '../konsultasi/riwayat.dart';
 import '../info/about_group.dart';
@@ -15,7 +14,7 @@ import '../info/about_group.dart';
 // PROFIL PENGGUNA (tampilan mockup)
 // Foto profil besar, nama/email/nomor HP dari akun aktif, statistik nyata
 // dari riwayat di DATABASE akun ini, menu Edit Profil, Riwayat Saya,
-// Keamanan Akun, Tentang Kelompok, dan Keluar (popup logout lama tetap).
+// Keamanan Akun, Tim Pengembang, dan Keluar (popup logout lama tetap).
 // Tujuan file: lib/screens/profil_screen.dart (file baru)
 // ============================================================================
 
@@ -138,8 +137,8 @@ class _ProfilScreenState extends State<ProfilScreen> {
                         ikon: Icons.person_outline,
                         warnaLatar: const Color(0xFFDBEAFE),
                         warnaIkon: WarnaAplikasi.biru,
-                        judul: 'Edit Profil',
-                        keterangan: 'Ganti foto profil dan lihat data akun',
+                        judul: 'Profil Saya',
+                        keterangan: 'Foto dan data akun',
                         onTap: _bukaEditProfil,
                       ),
                       Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
@@ -173,8 +172,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
                         warnaLatar: const Color(0xFFEDE9FE),
                         warnaIkon: WarnaAplikasi.ungu,
                         judul: 'Tema Aplikasi',
-                        keterangan: 'Mode aktif: '
-                            '${TemaService.labelModeAktif}',
+                        keterangan: TemaService.labelModeAktif,
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -184,25 +182,11 @@ class _ProfilScreenState extends State<ProfilScreen> {
                       ),
                       Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
-                        ikon: Icons.shield_outlined,
-                        warnaLatar: const Color(0xFFEDE9FE),
-                        warnaIkon: WarnaAplikasi.ungu,
-                        judul: 'Keamanan Akun',
-                        keterangan: 'Status kata sandi dan data akun',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const KeamananAkunScreen(),
-                          ),
-                        ),
-                      ),
-                      Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
-                      BarisMenu(
                         ikon: Icons.groups_outlined,
                         warnaLatar: const Color(0xFFFEF3C7),
                         warnaIkon: const Color(0xFFD97706),
-                        judul: 'Tentang Kelompok',
-                        keterangan: 'Judul dan anggota kelompok UAS',
+                        judul: 'Tim Pengembang',
+                        keterangan: 'ArahMasaDepan versi 1.0.0',
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
