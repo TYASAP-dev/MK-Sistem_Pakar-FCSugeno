@@ -1,202 +1,211 @@
 import 'package:flutter/material.dart';
 
 // ============================================================================
-// TEMA APLIKASI (hasil implementasi mockup UI)
-// Gradasi utama biru -> ungu -> pink, latar abu kebiruan terang,
-// kartu putih radius besar. Warna teks/kartu/garis di layar diambil
-// dari Theme colorScheme supaya mode gelap ikut berubah; aksen dan
-// gradasi tetap dari sini supaya
-// tampilannya konsisten dan gampang diubah di satu tempat.
-// Tujuan file: lib/utils/tema_aplikasi.dart
+// TEMA APLIKASI — NOIR GOLD (gelap) & WARM IVORY GOLD (terang)
+// Palet final pilihan pengguna (2026-12-12):
+//   Gelap : latar #0E0E10, permukaan #1A1A1D, teks #F4EFE6,
+//           aksen #C9A24B, redup #8A8478.
+//   Terang: latar #F9F6F0, permukaan #EFECE6, teks #141416,
+//           aksen #B89038, redup #6E695F.
+// Semua warna layar diambil dari sini / Theme colorScheme supaya
+// kedua mode selalu harmonis. Dipanggil lewat satu pintu:
+// frontend/tema/tema.dart
 // ============================================================================
 
 class WarnaAplikasi {
-  static const biru = Color(0xFF2563EB);
-  static const ungu = Color(0xFF7C3AED);
-  static const pink = Color(0xFFDB2777);
-  static const teal = Color(0xFF0F766E);
-  static const latar = Color(0xFFF6F8FC);
-  static const teksUtama = Color(0xFF172033);
-  static const teksKedua = Color(0xFF667085);
-  static const garis = Color(0xFFE8EDF5);
+  // --- Palet gelap (Noir Gold) ---
+  static const latarGelap = Color(0xFF0E0E10);
+  static const permukaanGelap = Color(0xFF1A1A1D);
+  static const teksGelap = Color(0xFFF4EFE6);
+  static const aksenGelap = Color(0xFFC9A24B);
+  static const redupGelap = Color(0xFF8A8478);
 
+  // --- Palet terang (Warm Ivory & Gold) ---
+  static const latarTerang = Color(0xFFF9F6F0);
+  static const permukaanTerang = Color(0xFFEFECE6);
+  static const teksTerang = Color(0xFF141416);
+  static const aksenTerang = Color(0xFFB89038);
+  static const redupTerang = Color(0xFF6E695F);
+
+  // --- Turunan emas/netral untuk ikon & aksen sekunder ---
+  static const emas = aksenTerang;
+  static const emasTua = Color(0xFF8A6A24);
+  static const perunggu = Color(0xFF9A7B4F);
+  static const zaitunEmas = Color(0xFF7A6A3A);
+  static const emasMuda = Color(0xFFE3C878);
+  static const noir = Color(0xFF141416);
+  static const ivory = Color(0xFFF4EFE6);
+  static const garisTerang = Color(0xFFE3DDD0);
+  static const garisGelap = Color(0xFF2C2C30);
+
+  /// Hero selalu noir-emas di kedua mode, teks ivory di atasnya.
   static const gradasiUtama = LinearGradient(
-    colors: [biru, ungu, pink],
+    colors: [Color(0xFF0E0E10), Color(0xFF241E12), Color(0xFF4A3A17)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
+  /// Kartu rekomendasi: noir hangat dengan kilau emas.
   static const gradasiRekomendasi = LinearGradient(
-    colors: [teal, biru],
+    colors: [Color(0xFF1A1A1D), Color(0xFF33290F)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
+  /// Tombol utama emas; teks di atasnya noir agar kontras.
   static const gradasiTombol = LinearGradient(
-    colors: [biru, ungu],
+    colors: [Color(0xFFB89038), Color(0xFFC9A24B)],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
 }
 
-ThemeData buatTemaAplikasi() {
+ThemeData _tema({
+  required Brightness brightness,
+  required Color latar,
+  required Color permukaan,
+  required Color teks,
+  required Color aksen,
+  required Color redup,
+  required Color garis,
+  required Color isianInput,
+  required Color latarChip,
+  required Color teksChip,
+}) {
+  final gelap = brightness == Brightness.dark;
   final skema = ColorScheme.fromSeed(
-    seedColor: WarnaAplikasi.ungu,
-    primary: WarnaAplikasi.ungu,
-    secondary: WarnaAplikasi.biru,
-    surface: Colors.white,
-    onSurface: WarnaAplikasi.teksUtama,
-    onSurfaceVariant: WarnaAplikasi.teksKedua,
-    outlineVariant: WarnaAplikasi.garis,
+    seedColor: aksen,
+    brightness: brightness,
+    primary: aksen,
+    onPrimary: WarnaAplikasi.noir,
+    secondary: gelap ? WarnaAplikasi.emasMuda : WarnaAplikasi.emasTua,
+    onSecondary: gelap ? WarnaAplikasi.noir : WarnaAplikasi.ivory,
+    surface: permukaan,
+    onSurface: teks,
+    onSurfaceVariant: redup,
+    outline: redup,
+    outlineVariant: garis,
   );
   return ThemeData(
     colorScheme: skema,
     useMaterial3: true,
-    scaffoldBackgroundColor: WarnaAplikasi.latar,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: WarnaAplikasi.latar,
-      foregroundColor: WarnaAplikasi.teksUtama,
+    brightness: brightness,
+    scaffoldBackgroundColor: latar,
+    appBarTheme: AppBarTheme(
+      backgroundColor: latar,
+      foregroundColor: teks,
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        color: WarnaAplikasi.teksUtama,
+        color: teks,
         fontSize: 20,
         fontWeight: FontWeight.w800,
       ),
     ),
     cardTheme: CardThemeData(
-      color: Colors.white,
+      color: permukaan,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: WarnaAplikasi.garis),
+        side: BorderSide(color: garis),
       ),
       margin: EdgeInsets.zero,
     ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: permukaan,
+      titleTextStyle: TextStyle(
+        color: teks,
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+      ),
+      contentTextStyle: TextStyle(color: redup, height: 1.5),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFFFBFCFE),
+      fillColor: isianInput,
+      hintStyle: TextStyle(color: redup),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDFE6F2)),
+        borderSide: BorderSide(color: garis),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDFE6F2)),
+        borderSide: BorderSide(color: garis),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: WarnaAplikasi.ungu, width: 1.6),
+        borderSide: BorderSide(color: aksen, width: 1.6),
       ),
-      labelStyle: const TextStyle(color: WarnaAplikasi.teksKedua),
+      labelStyle: TextStyle(color: redup),
     ),
-    sliderTheme: const SliderThemeData(
-      activeTrackColor: WarnaAplikasi.ungu,
-      thumbColor: WarnaAplikasi.ungu,
-      inactiveTrackColor: Color(0xFFE4E7F5),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: aksen,
+      thumbColor: aksen,
+      inactiveTrackColor: garis,
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: const Color(0xFFEEF2FF),
-      labelStyle: const TextStyle(
-        color: Color(0xFF4F46E5),
+      backgroundColor: latarChip,
+      selectedColor: aksen,
+      labelStyle: TextStyle(
+        color: teksChip,
         fontWeight: FontWeight.w700,
         fontSize: 12,
       ),
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+    ),
+    dividerTheme: DividerThemeData(color: garis),
+    listTileTheme: ListTileThemeData(textColor: teks, iconColor: redup),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? aksen : redup,
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? WarnaAplikasi.noir : redup,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? aksen : garis,
+      ),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: aksen),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: aksen),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor:
+          gelap ? WarnaAplikasi.permukaanGelap : WarnaAplikasi.noir,
+      contentTextStyle: const TextStyle(color: WarnaAplikasi.ivory),
     ),
   );
 }
 
-/// Tema gelap: latar biru sangat gelap, kartu biru-abu gelap,
-/// teks terang. Gradasi biru-ungu-pink tetap sama.
-ThemeData buatTemaAplikasiGelap() {
-  const latarGelap = Color(0xFF0F172A);
-  const kartuGelap = Color(0xFF1E293B);
-  const teksUtamaGelap = Color(0xFFF1F5F9);
-  const teksKeduaGelap = Color(0xFFA8B3C7);
-  const garisGelap = Color(0xFF334155);
-  final skema = ColorScheme.fromSeed(
-    seedColor: WarnaAplikasi.ungu,
-    brightness: Brightness.dark,
-    primary: const Color(0xFFA78BFA),
-    secondary: const Color(0xFF60A5FA),
-    surface: kartuGelap,
-    onSurface: teksUtamaGelap,
-    onSurfaceVariant: teksKeduaGelap,
-    outlineVariant: garisGelap,
-  );
-  return ThemeData(
-    colorScheme: skema,
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    scaffoldBackgroundColor: latarGelap,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: latarGelap,
-      foregroundColor: teksUtamaGelap,
-      elevation: 0,
-      centerTitle: false,
-      titleTextStyle: TextStyle(
-        color: teksUtamaGelap,
-        fontSize: 20,
-        fontWeight: FontWeight.w800,
-      ),
-    ),
-    cardTheme: CardThemeData(
-      color: kartuGelap,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: garisGelap),
-      ),
-      margin: EdgeInsets.zero,
-    ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: kartuGelap,
-      titleTextStyle: TextStyle(
-        color: teksUtamaGelap,
-        fontSize: 18,
-        fontWeight: FontWeight.w800,
-      ),
-      contentTextStyle: TextStyle(color: teksKeduaGelap, height: 1.5),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: const Color(0xFF16213A),
-      hintStyle: const TextStyle(color: Color(0xFF7C8DA6)),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: garisGelap),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: garisGelap),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFA78BFA), width: 1.6),
-      ),
-      labelStyle: const TextStyle(color: teksKeduaGelap),
-    ),
-    sliderTheme: const SliderThemeData(
-      activeTrackColor: Color(0xFFA78BFA),
-      thumbColor: Color(0xFFA78BFA),
-      inactiveTrackColor: Color(0xFF334155),
-    ),
-    chipTheme: ChipThemeData(
-      backgroundColor: const Color(0xFF2A3550),
-      labelStyle: const TextStyle(
-        color: Color(0xFFC4B5FD),
-        fontWeight: FontWeight.w700,
-        fontSize: 12,
-      ),
-      side: BorderSide.none,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-    ),
-    dividerTheme: const DividerThemeData(color: garisGelap),
-    listTileTheme: const ListTileThemeData(
-      textColor: teksUtamaGelap,
-      iconColor: teksKeduaGelap,
-    ),
-  );
-}
+/// Tema terang Warm Ivory & Gold.
+ThemeData buatTemaAplikasi() => _tema(
+      brightness: Brightness.light,
+      latar: WarnaAplikasi.latarTerang,
+      permukaan: WarnaAplikasi.permukaanTerang,
+      teks: WarnaAplikasi.teksTerang,
+      aksen: WarnaAplikasi.aksenTerang,
+      redup: WarnaAplikasi.redupTerang,
+      garis: WarnaAplikasi.garisTerang,
+      isianInput: const Color(0xFFFFFCF5),
+      latarChip: const Color(0xFFF1EAD9),
+      teksChip: WarnaAplikasi.emasTua,
+    );
+
+/// Tema gelap Noir Gold.
+ThemeData buatTemaAplikasiGelap() => _tema(
+      brightness: Brightness.dark,
+      latar: WarnaAplikasi.latarGelap,
+      permukaan: WarnaAplikasi.permukaanGelap,
+      teks: WarnaAplikasi.teksGelap,
+      aksen: WarnaAplikasi.aksenGelap,
+      redup: WarnaAplikasi.redupGelap,
+      garis: WarnaAplikasi.garisGelap,
+      isianInput: const Color(0xFF141416),
+      latarChip: const Color(0xFF26221A),
+      teksChip: WarnaAplikasi.emasMuda,
+    );

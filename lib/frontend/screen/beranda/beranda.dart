@@ -184,24 +184,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     _MenuDashboard(
                       ikon: Icons.fact_check_outlined,
-                      warnaLatar: const Color(0xFFDBEAFE),
-                      warnaIkon: WarnaAplikasi.biru,
+                      warnaLatar: const Color(0xFFF1E8D2),
+                      warnaIkon: WarnaAplikasi.emasTua,
                       judul: 'Konsultasi',
                       keterangan: 'Nilai, minat, dan orientasi karier.',
                       onTap: () => widget.onPindahTab?.call(2),
                     ),
                     _MenuDashboard(
                       ikon: Icons.menu_book_outlined,
-                      warnaLatar: const Color(0xFFEDE9FE),
-                      warnaIkon: WarnaAplikasi.ungu,
+                      warnaLatar: const Color(0xFFEFE6D0),
+                      warnaIkon: WarnaAplikasi.emas,
                       judul: 'Jelajahi Jurusan',
                       keterangan: '7 pilihan SMA dan SMK.',
                       onTap: () => widget.onPindahTab?.call(1),
                     ),
                     _MenuDashboard(
                       ikon: Icons.history,
-                      warnaLatar: const Color(0xFFFCE7F3),
-                      warnaIkon: WarnaAplikasi.pink,
+                      warnaLatar: const Color(0xFFF3E9D7),
+                      warnaIkon: WarnaAplikasi.perunggu,
                       judul: 'Riwayat',
                       keterangan: daftar.isEmpty
                           ? 'Belum ada hasil konsultasi.'
@@ -210,8 +210,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     _MenuDashboard(
                       ikon: Icons.person_outline,
-                      warnaLatar: const Color(0xFFCCFBF1),
-                      warnaIkon: WarnaAplikasi.teal,
+                      warnaLatar: const Color(0xFFE9E4D8),
+                      warnaIkon: WarnaAplikasi.zaitunEmas,
                       judul: 'Profil Saya',
                       keterangan: 'Foto dan data akunmu.',
                       onTap: () => widget.onPindahTab?.call(4),
@@ -255,7 +255,7 @@ class _KartuAjakanKonsultasi extends StatelessWidget {
           const Text(
             'Belum ada rekomendasi',
             style: TextStyle(
-              color: Colors.white,
+              color: WarnaAplikasi.ivory,
               fontSize: 22,
               fontWeight: FontWeight.w900,
             ),
@@ -265,7 +265,7 @@ class _KartuAjakanKonsultasi extends StatelessWidget {
             'Isi nilai rapor, minat, dan rencanamu setelah lulus. '
             'Sistem akan menalar dengan Forward Chaining dan '
             'memberikan rekomendasi jurusan yang paling cocok.',
-            style: TextStyle(color: Colors.white70, height: 1.55),
+            style: TextStyle(color: Color(0xFFD8CFBB), height: 1.55),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -273,8 +273,8 @@ class _KartuAjakanKonsultasi extends StatelessWidget {
             child: FilledButton(
               onPressed: onMulai,
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF1D4ED8),
+                backgroundColor: WarnaAplikasi.ivory,
+                foregroundColor: const Color(0xFF8A6A24),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -320,7 +320,7 @@ class _KartuRekomendasiTerakhir extends StatelessWidget {
           Text(
             utama?.nama ?? 'Belum ada rekomendasi pasti',
             style: const TextStyle(
-              color: Colors.white,
+              color: WarnaAplikasi.ivory,
               fontSize: 22,
               height: 1.2,
               fontWeight: FontWeight.w900,
@@ -333,7 +333,7 @@ class _KartuRekomendasiTerakhir extends StatelessWidget {
                     'memicu aturan jurusan. Coba lengkapi nilai dan '
                     'minat yang paling kamu kuasai.'
                 : 'Jalur ${utama.jalur} • ${utama.rumpun}',
-            style: const TextStyle(color: Colors.white70, height: 1.55),
+            style: const TextStyle(color: Color(0xFFD8CFBB), height: 1.55),
           ),
           if (hasil.alternatif.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -353,8 +353,8 @@ class _KartuRekomendasiTerakhir extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onLihat,
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF1D4ED8),
+                    backgroundColor: WarnaAplikasi.ivory,
+                    foregroundColor: const Color(0xFF8A6A24),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -371,8 +371,8 @@ class _KartuRekomendasiTerakhir extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onKonsultasiLagi,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white54),
+                    foregroundColor: WarnaAplikasi.ivory,
+                    side: const BorderSide(color: Color(0xFFB8AE97)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -500,12 +500,12 @@ class _KartuProfilKekuatan extends StatelessWidget {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: WarnaAplikasi.ungu,
+                        color: WarnaAplikasi.emas,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
                         Icons.check,
-                        color: Colors.white,
+                        color: WarnaAplikasi.noir,
                         size: 15,
                       ),
                     ),
@@ -514,7 +514,7 @@ class _KartuProfilKekuatan extends StatelessWidget {
                     const Text(
                       'Terbentuk',
                       style: TextStyle(
-                        color: WarnaAplikasi.teal,
+                        color: WarnaAplikasi.zaitunEmas,
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                       ),

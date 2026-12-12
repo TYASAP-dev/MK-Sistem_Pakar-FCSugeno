@@ -45,7 +45,7 @@ class TemaScreen extends StatelessWidget {
                       onChanged: (mode) {
                         if (mode != null) TemaService.atur(mode);
                       },
-                      activeColor: WarnaAplikasi.ungu,
+                      activeColor: WarnaAplikasi.emas,
                       secondary: Icon(
                         pilihan[i].$2,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,

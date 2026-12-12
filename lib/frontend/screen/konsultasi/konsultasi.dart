@@ -264,8 +264,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                   children: [
                     const _JudulKartu(
                       ikon: Icons.person_outline,
-                      warnaLatar: Color(0xFFDBEAFE),
-                      warnaIkon: WarnaAplikasi.biru,
+                      warnaLatar: Color(0xFFF1E8D2),
+                      warnaIkon: WarnaAplikasi.emasTua,
                       judul: 'Data siswa',
                       keterangan: 'Nama yang akan tampil di hasil konsultasi.',
                     ),
@@ -289,8 +289,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                   children: [
                     const _JudulKartu(
                       ikon: Icons.grade_outlined,
-                      warnaLatar: Color(0xFFEDE9FE),
-                      warnaIkon: WarnaAplikasi.ungu,
+                      warnaLatar: Color(0xFFEFE6D0),
+                      warnaIkon: WarnaAplikasi.emas,
                       judul: 'Nilai rapor',
                       keterangan:
                           'Isi nilai 0-100. Nilai 80 ke atas dianggap tinggi.',
@@ -336,8 +336,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                   children: [
                     const _JudulKartu(
                       ikon: Icons.favorite_outline,
-                      warnaLatar: Color(0xFFFCE7F3),
-                      warnaIkon: WarnaAplikasi.pink,
+                      warnaLatar: Color(0xFFF3E9D7),
+                      warnaIkon: WarnaAplikasi.perunggu,
                       judul: 'Minat belajar',
                       keterangan:
                           'Skor 4-5 dianggap minat tinggi oleh sistem.',
@@ -357,8 +357,8 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                   children: [
                     const _JudulKartu(
                       ikon: Icons.explore_outlined,
-                      warnaLatar: Color(0xFFCCFBF1),
-                      warnaIkon: WarnaAplikasi.teal,
+                      warnaLatar: Color(0xFFE9E4D8),
+                      warnaIkon: WarnaAplikasi.zaitunEmas,
                       judul: 'Pilihan dan rencana',
                       keterangan:
                           'Mapel favorit, hobi, dan rencana setelah lulus.',

@@ -146,8 +146,8 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                       children: [
                         const IkonKotak(
                           ikon: Icons.cloud_off_outlined,
-                          warnaLatar: Color(0xFFFCE7F3),
-                          warnaIkon: WarnaAplikasi.pink,
+                          warnaLatar: Color(0xFFF3E9D7),
+                          warnaIkon: WarnaAplikasi.perunggu,
                           ukuran: 56,
                         ),
                         SizedBox(height: 14),
@@ -185,8 +185,8 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                       children: [
                         const IkonKotak(
                           ikon: Icons.history,
-                          warnaLatar: Color(0xFFFCE7F3),
-                          warnaIkon: WarnaAplikasi.pink,
+                          warnaLatar: Color(0xFFF3E9D7),
+                          warnaIkon: WarnaAplikasi.perunggu,
                           ukuran: 56,
                         ),
                         SizedBox(height: 14),
@@ -283,7 +283,7 @@ class _KartuRiwayat extends StatelessWidget {
                 Text(
                   utama?.nama ?? 'Belum ada rekomendasi pasti',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: WarnaAplikasi.ivory,
                     fontSize: 20,
                     height: 1.2,
                     fontWeight: FontWeight.w900,
@@ -295,7 +295,7 @@ class _KartuRiwayat extends StatelessWidget {
                       ? 'Belum ada aturan yang terpicu.'
                       : 'Aturan terpicu: '
                           '${hasil.aturanTerpicu.map((a) => a.id).join(', ')}',
-                  style: const TextStyle(color: Colors.white70, height: 1.5),
+                  style: const TextStyle(color: Color(0xFFD8CFBB), height: 1.5),
                 ),
                 if (hasil.alternatif.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -320,8 +320,8 @@ class _KartuRiwayat extends StatelessWidget {
         children: [
           const IkonKotak(
             ikon: Icons.school_outlined,
-            warnaLatar: Color(0xFFEDE9FE),
-            warnaIkon: WarnaAplikasi.ungu,
+            warnaLatar: Color(0xFFEFE6D0),
+            warnaIkon: WarnaAplikasi.emas,
             ukuran: 50,
           ),
           const SizedBox(width: 14),
@@ -350,7 +350,7 @@ class _KartuRiwayat extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: Color(0xFF98A2B3)),
+          const Icon(Icons.chevron_right, color: Color(0xFF8A8478)),
         ],
       ),
     );

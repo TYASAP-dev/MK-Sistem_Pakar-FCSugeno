@@ -50,11 +50,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Container(
         width: double.infinity,
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF1D4ED8), WarnaAplikasi.ungu, WarnaAplikasi.pink],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: WarnaAplikasi.gradasiUtama,
         ),
         child: SafeArea(
           child: Padding(
@@ -65,12 +61,12 @@ class _SplashScreenState extends State<SplashScreen> {
                   width: 82,
                   height: 82,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
+                    color: WarnaAplikasi.ivory.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(26),
                   ),
                   child: const Icon(
                     Icons.explore_outlined,
-                    color: Colors.white,
+                    color: WarnaAplikasi.ivory,
                     size: 45,
                   ),
                 ),
@@ -79,7 +75,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   'Arah\nMasaDepan',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: WarnaAplikasi.ivory,
                     fontSize: 34,
                     height: 1.12,
                     fontWeight: FontWeight.w900,
@@ -91,21 +87,21 @@ class _SplashScreenState extends State<SplashScreen> {
                   'Rekomendasi jalur dan jurusan SMA/SMK\n'
                   'dengan metode Forward Chaining.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white70, height: 1.55),
+                  style: TextStyle(color: Color(0xFFD8CFBB), height: 1.55),
                 ),
                 const Spacer(),
                 const SizedBox(
                   width: 30,
                   height: 30,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: WarnaAplikasi.ivory,
                     strokeWidth: 3,
                   ),
                 ),
                 const SizedBox(height: 18),
                 const Text(
                   'Kelompok UAS Aplikasi Mobile',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: Color(0xFFD8CFBB), fontSize: 12),
                 ),
               ],
             ),

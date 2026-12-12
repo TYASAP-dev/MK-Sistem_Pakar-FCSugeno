@@ -109,7 +109,7 @@ class _AturPasswordScreenState extends State<AturPasswordScreen> {
 
   Widget _syarat(String teks, bool terpenuhi) {
     final warna = terpenuhi
-        ? const Color(0xFF22C55E)
+        ? const Color(0xFF5B8C5A)
         : Theme.of(context).colorScheme.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.only(top: 5),

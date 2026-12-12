@@ -60,7 +60,7 @@ class HasilScreen extends StatelessWidget {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  icon: const Icon(Icons.arrow_back, color: WarnaAplikasi.ivory),
                   tooltip: 'Kembali',
                 ),
                 Padding(
@@ -73,7 +73,7 @@ class HasilScreen extends StatelessWidget {
                       Text(
                         utama?.nama ?? 'Belum ada rekomendasi pasti',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: WarnaAplikasi.ivory,
                           fontSize: 27,
                           height: 1.18,
                           fontWeight: FontWeight.w900,
@@ -90,7 +90,7 @@ class HasilScreen extends StatelessWidget {
                                 'berdasarkan nilai, minat, dan orientasi '
                                 'yang kamu isi.',
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: Color(0xFFD8CFBB),
                           height: 1.55,
                         ),
                       ),
@@ -180,8 +180,8 @@ class HasilScreen extends StatelessWidget {
                             children: [
                               IkonKotak(
                                 ikon: Icons.info_outline,
-                                warnaLatar: Color(0xFFFEF3C7),
-                                warnaIkon: Color(0xFFD97706),
+                                warnaLatar: Color(0xFFF5ECD4),
+                                warnaIkon: Color(0xFF8A6A24),
                               ),
                               SizedBox(width: 13),
                               Expanded(
@@ -248,13 +248,13 @@ class HasilScreen extends StatelessWidget {
                               Text(
                                 'Lihat detail jurusan',
                                 style: TextStyle(
-                                  color: Color(0xFF6D28D9),
+                                  color: Color(0xFF8A6A24),
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Icon(
                                 Icons.chevron_right,
-                                color: Color(0xFF6D28D9),
+                                color: Color(0xFF8A6A24),
                               ),
                             ],
                           ),
@@ -278,8 +278,8 @@ class HasilScreen extends StatelessWidget {
                           for (final j in hasil.alternatif)
                             BarisMenu(
                               ikon: Icons.school_outlined,
-                              warnaLatar: const Color(0xFFFCE7F3),
-                              warnaIkon: WarnaAplikasi.pink,
+                              warnaLatar: const Color(0xFFF3E9D7),
+                              warnaIkon: WarnaAplikasi.perunggu,
                               judul: j.nama,
                               keterangan: 'Jalur ${j.jalur} • ${j.rumpun}',
                               onTap: () => _bukaDetail(context, j),

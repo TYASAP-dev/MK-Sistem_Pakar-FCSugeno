@@ -4,6 +4,7 @@ import '../../../backend/layanan/auth.dart';
 import '../../komponen/notifikasi.dart';
 import '../../../backend/data/validator.dart';
 import '../../komponen/komponen_ui.dart';
+import '../../tema/tema.dart';
 import 'register.dart';
 import '../main_container.dart';
 import '../profil/atur_password.dart';
@@ -125,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'ArahMasaDepan',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: WarnaAplikasi.ivory,
                       fontSize: 29,
                       height: 1.12,
                       fontWeight: FontWeight.w900,
@@ -136,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Temukan arah masa depanmu. Rekomendasi jalur dan '
                     'jurusan SMA/SMK dengan metode Forward Chaining.',
-                    style: TextStyle(color: Colors.white70, height: 1.55),
+                    style: TextStyle(color: Color(0xFFD8CFBB), height: 1.55),
                   ),
                 ],
               ),
@@ -236,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: const Text(
                                 'Daftar sekarang',
                                 style: TextStyle(
-                                  color: Color(0xFF6D28D9),
+                                  color: Color(0xFF8A6A24),
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -265,10 +266,10 @@ class _LogoKecil extends StatelessWidget {
       width: 62,
       height: 62,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
+        color: WarnaAplikasi.ivory.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Icon(Icons.explore_outlined, color: Colors.white, size: 34),
+      child: const Icon(Icons.explore_outlined, color: WarnaAplikasi.ivory, size: 34),
     );
   }
 }
@@ -299,7 +300,7 @@ class TombolGoogle extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFDADCE0)),
+                border: Border.all(color: const Color(0xFFE3DDD0)),
               ),
               child: const Text(
                 'G',

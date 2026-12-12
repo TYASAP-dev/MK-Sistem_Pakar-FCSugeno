@@ -135,8 +135,8 @@ class _ProfilScreenState extends State<ProfilScreen> {
                     children: [
                       BarisMenu(
                         ikon: Icons.person_outline,
-                        warnaLatar: const Color(0xFFDBEAFE),
-                        warnaIkon: WarnaAplikasi.biru,
+                        warnaLatar: const Color(0xFFF1E8D2),
+                        warnaIkon: WarnaAplikasi.emasTua,
                         judul: 'Profil Saya',
                         keterangan: 'Foto dan data akun',
                         onTap: _bukaEditProfil,
@@ -144,8 +144,8 @@ class _ProfilScreenState extends State<ProfilScreen> {
                       Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.history,
-                        warnaLatar: const Color(0xFFFCE7F3),
-                        warnaIkon: WarnaAplikasi.pink,
+                        warnaLatar: const Color(0xFFF3E9D7),
+                        warnaIkon: WarnaAplikasi.perunggu,
                         judul: 'Riwayat Saya',
                         keterangan: daftar.isEmpty
                             ? 'Belum ada hasil konsultasi'
@@ -169,8 +169,8 @@ class _ProfilScreenState extends State<ProfilScreen> {
                       Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.brightness_6_outlined,
-                        warnaLatar: const Color(0xFFEDE9FE),
-                        warnaIkon: WarnaAplikasi.ungu,
+                        warnaLatar: const Color(0xFFEFE6D0),
+                        warnaIkon: WarnaAplikasi.emas,
                         judul: 'Tema Aplikasi',
                         keterangan: TemaService.labelModeAktif,
                         onTap: () => Navigator.push(
@@ -183,8 +183,8 @@ class _ProfilScreenState extends State<ProfilScreen> {
                       Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.groups_outlined,
-                        warnaLatar: const Color(0xFFFEF3C7),
-                        warnaIkon: const Color(0xFFD97706),
+                        warnaLatar: const Color(0xFFF5ECD4),
+                        warnaIkon: const Color(0xFF8A6A24),
                         judul: 'Tim Pengembang',
                         keterangan: 'ArahMasaDepan versi 1.0.0',
                         onTap: () => Navigator.push(
@@ -197,8 +197,8 @@ class _ProfilScreenState extends State<ProfilScreen> {
                       Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                       BarisMenu(
                         ikon: Icons.logout,
-                        warnaLatar: const Color(0xFFCCFBF1),
-                        warnaIkon: WarnaAplikasi.teal,
+                        warnaLatar: const Color(0xFFE9E4D8),
+                        warnaIkon: WarnaAplikasi.zaitunEmas,
                         judul: 'Keluar',
                         keterangan: 'Riwayat tetap tersimpan di akunmu',
                         onTap: _logout,

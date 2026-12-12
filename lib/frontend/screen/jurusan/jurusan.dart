@@ -27,28 +27,28 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
   String _kataKunci = '';
 
   static const _gayaJurusan = <String, (IconData, Color, Color)>{
-    'SMA_IPA': (Icons.science_outlined, Color(0xFFEDE9FE), WarnaAplikasi.ungu),
-    'SMA_IPS': (Icons.groups_outlined, Color(0xFFDBEAFE), WarnaAplikasi.biru),
+    'SMA_IPA': (Icons.science_outlined, Color(0xFFEFE6D0), WarnaAplikasi.emas),
+    'SMA_IPS': (Icons.groups_outlined, Color(0xFFF1E8D2), WarnaAplikasi.emasTua),
     'SMA_BAHASA': (
       Icons.translate_outlined,
-      Color(0xFFFCE7F3),
-      WarnaAplikasi.pink
+      Color(0xFFF3E9D7),
+      WarnaAplikasi.perunggu
     ),
     'SMK_TKJ': (
       Icons.computer_outlined,
-      Color(0xFFDBEAFE),
-      WarnaAplikasi.biru
+      Color(0xFFF1E8D2),
+      WarnaAplikasi.emasTua
     ),
-    'SMK_DKV': (Icons.palette_outlined, Color(0xFFFCE7F3), WarnaAplikasi.pink),
+    'SMK_DKV': (Icons.palette_outlined, Color(0xFFF3E9D7), WarnaAplikasi.perunggu),
     'SMK_AKUNTANSI': (
       Icons.calculate_outlined,
-      Color(0xFFCCFBF1),
-      WarnaAplikasi.teal
+      Color(0xFFE9E4D8),
+      WarnaAplikasi.zaitunEmas
     ),
     'SMK_TEKNOLOGI': (
       Icons.precision_manufacturing_outlined,
-      Color(0xFFFEF3C7),
-      Color(0xFFD97706)
+      Color(0xFFF5ECD4),
+      Color(0xFF8A6A24)
     ),
   };
 
@@ -121,11 +121,11 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
                     selected: _filterJalur == filter,
                     onSelected: (_) =>
                         setState(() => _filterJalur = filter),
-                    selectedColor: WarnaAplikasi.ungu,
+                    selectedColor: WarnaAplikasi.emas,
                     labelStyle: TextStyle(
                       color: _filterJalur == filter
-                          ? Colors.white
-                          : const Color(0xFF4F46E5),
+                          ? WarnaAplikasi.noir
+                          : const Color(0xFF8A6A24),
                       fontWeight: FontWeight.w800,
                     ),
                     showCheckmark: false,
@@ -154,9 +154,9 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
                         ikon: _gayaJurusan[j.kode]?.$1 ??
                             Icons.school_outlined,
                         warnaLatar: _gayaJurusan[j.kode]?.$2 ??
-                            const Color(0xFFEEF2FF),
+                            const Color(0xFFF1EAD9),
                         warnaIkon: _gayaJurusan[j.kode]?.$3 ??
-                            WarnaAplikasi.ungu,
+                            WarnaAplikasi.emas,
                         ukuran: 52,
                       ),
                       const SizedBox(width: 14),
@@ -186,7 +186,7 @@ class _DaftarJurusanScreenState extends State<DaftarJurusanScreen> {
                       ),
                       const Icon(
                         Icons.chevron_right,
-                        color: Color(0xFF98A2B3),
+                        color: Color(0xFF8A8478),
                       ),
                     ],
                   ),
@@ -223,7 +223,7 @@ class DetailJurusanScreen extends StatelessWidget {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  icon: const Icon(Icons.arrow_back, color: WarnaAplikasi.ivory),
                   tooltip: 'Kembali',
                 ),
                 Padding(
@@ -237,7 +237,7 @@ class DetailJurusanScreen extends StatelessWidget {
                       Text(
                         jurusan.nama,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: WarnaAplikasi.ivory,
                           fontSize: 27,
                           height: 1.18,
                           fontWeight: FontWeight.w900,
@@ -248,7 +248,7 @@ class DetailJurusanScreen extends StatelessWidget {
                       Text(
                         jurusan.deskripsi,
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: Color(0xFFD8CFBB),
                           height: 1.55,
                         ),
                       ),

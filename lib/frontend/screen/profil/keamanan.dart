@@ -44,8 +44,8 @@ class _KeamananAkunScreenState extends State<KeamananAkunScreen> {
               children: [
                 const IkonKotak(
                   ikon: Icons.shield_outlined,
-                  warnaLatar: Color(0xFFEDE9FE),
-                  warnaIkon: WarnaAplikasi.ungu,
+                  warnaLatar: Color(0xFFEFE6D0),
+                  warnaIkon: WarnaAplikasi.emas,
                   ukuran: 52,
                 ),
                 const SizedBox(width: 14),
@@ -87,8 +87,8 @@ class _KeamananAkunScreenState extends State<KeamananAkunScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: BarisMenu(
                 ikon: Icons.key_outlined,
-                warnaLatar: const Color(0xFFFEF3C7),
-                warnaIkon: const Color(0xFFD97706),
+                warnaLatar: const Color(0xFFF5ECD4),
+                warnaIkon: const Color(0xFF8A6A24),
                 judul: belumPunyaPassword ? 'Buat Password' : 'Ganti Password',
                 keterangan: belumPunyaPassword
                     ? 'Supaya bisa login tanpa Google juga'
@@ -146,10 +146,10 @@ class _PoinKeamanan extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: WarnaAplikasi.ungu,
+              color: WarnaAplikasi.emas,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.check, color: Colors.white, size: 15),
+            child: const Icon(Icons.check, color: WarnaAplikasi.noir, size: 15),
           ),
           const SizedBox(width: 11),
           Expanded(

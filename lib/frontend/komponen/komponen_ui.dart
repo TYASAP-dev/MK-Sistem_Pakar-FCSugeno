@@ -14,7 +14,7 @@ import '../tema/tema.dart';
 // Tujuan file: lib/widgets/komponen_ui.dart
 // ============================================================================
 
-/// Kepala layar bergradasi biru-ungu-pink dengan sudut bawah membulat.
+/// Kepala layar bergradasi noir-emas dengan sudut bawah membulat.
 class HeroGradasi extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
@@ -63,7 +63,7 @@ class KartuPutih extends StatelessWidget {
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1F2D50).withValues(alpha: 0.06),
+            color: const Color(0xFF141416).withValues(alpha: 0.06),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -83,7 +83,7 @@ class KartuPutih extends StatelessWidget {
   }
 }
 
-/// Tombol utama bergradasi biru-ungu.
+/// Tombol utama bergradasi emas.
 class TombolGradasi extends StatelessWidget {
   final String teks;
   final IconData? ikon;
@@ -108,7 +108,7 @@ class TombolGradasi extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: WarnaAplikasi.ungu.withValues(alpha: 0.28),
+              color: WarnaAplikasi.emas.withValues(alpha: 0.35),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -125,13 +125,13 @@ class TombolGradasi extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (ikon != null) ...[
-                    Icon(ikon, color: Colors.white, size: 19),
+                    Icon(ikon, color: WarnaAplikasi.noir, size: 19),
                     const SizedBox(width: 8),
                   ],
                   Text(
                     teks,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: WarnaAplikasi.noir,
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -163,14 +163,21 @@ class IkonKotak extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Di mode gelap kotak ivory terang diganti noir hangat dan
+    // ikonnya emas, supaya tetap harmonis dengan Noir Gold.
+    final gelap = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: ukuran,
       height: ukuran,
       decoration: BoxDecoration(
-        color: warnaLatar,
+        color: gelap ? const Color(0xFF26221A) : warnaLatar,
         borderRadius: BorderRadius.circular(15),
       ),
-      child: Icon(ikon, color: warnaIkon, size: ukuran * 0.52),
+      child: Icon(
+        ikon,
+        color: gelap ? WarnaAplikasi.aksenGelap : warnaIkon,
+        size: ukuran * 0.52,
+      ),
     );
   }
 }
@@ -184,16 +191,25 @@ class ChipInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final modeGelap = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: gelap ? const Color(0xFF172033) : const Color(0xFFEEF2FF),
+        color: gelap
+            ? WarnaAplikasi.ivory.withValues(alpha: 0.14)
+            : modeGelap
+                ? const Color(0xFF26221A)
+                : const Color(0xFFF1EAD9),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         teks,
         style: TextStyle(
-          color: gelap ? Colors.white : const Color(0xFF4F46E5),
+          color: gelap
+              ? WarnaAplikasi.ivory
+              : modeGelap
+                  ? WarnaAplikasi.emasMuda
+                  : WarnaAplikasi.emasTua,
           fontSize: 11,
           fontWeight: FontWeight.w800,
         ),
@@ -213,7 +229,7 @@ String inisialNama(String nama) {
 /// Prioritas gambar: URL foto di Supabase Storage
 /// (akun_pengguna.foto_profil, ikut akun di HP lain), lalu salinan
 /// lokal di HP sebagai fallback offline, terakhir inisial nama di atas
-/// gradasi kuning-pink seperti mockup.
+/// gradasi emas.
 /// [penandaMuatUlang] diganti nilainya untuk memaksa muat ulang
 /// setelah foto diganti.
 class AvatarProfil extends StatefulWidget {
@@ -281,7 +297,7 @@ class _AvatarProfilState extends State<AvatarProfil>
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [Color(0xFFFBBF24), Color(0xFFEC4899)],
+          colors: [Color(0xFFC9A24B), Color(0xFF8A6A24)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -289,7 +305,7 @@ class _AvatarProfilState extends State<AvatarProfil>
       child: Text(
         inisialNama(nama),
         style: TextStyle(
-          color: Colors.white,
+          color: WarnaAplikasi.noir,
           fontWeight: FontWeight.w900,
           fontSize: ukuran * 0.34,
         ),
@@ -330,7 +346,7 @@ class _AvatarProfilState extends State<AvatarProfil>
           height: ukuran,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: ukuran > 80 ? 5 : 3),
+            border: Border.all(color: WarnaAplikasi.ivory, width: ukuran > 80 ? 5 : 3),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.16),
@@ -358,7 +374,7 @@ class _AvatarProfilState extends State<AvatarProfil>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: WarnaAplikasi.gradasiTombol,
-                      border: Border.all(color: Colors.white, width: 3),
+                      border: Border.all(color: WarnaAplikasi.ivory, width: 3),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.18),
@@ -369,7 +385,7 @@ class _AvatarProfilState extends State<AvatarProfil>
                     ),
                     child: Icon(
                       Icons.edit,
-                      color: Colors.white,
+                      color: WarnaAplikasi.noir,
                       size: badge * 0.48,
                     ),
                   ),
@@ -404,7 +420,7 @@ class _AvatarProfilState extends State<AvatarProfil>
                             ? const Color(0xFF22C55E)
                             : const Color(0xFF9CA3AF),
                     border: Border.all(
-                      color: Colors.white,
+                      color: WarnaAplikasi.ivory,
                       width: ukuran > 80 ? 3.5 : 2.5,
                     ),
                   ),
@@ -482,7 +498,7 @@ class BarisMenu extends StatelessWidget {
               ),
             ),
             trailing ??
-                const Icon(Icons.chevron_right, color: Color(0xFF98A2B3)),
+                const Icon(Icons.chevron_right, color: Color(0xFF8A8478)),
           ],
         ),
       ),

@@ -317,8 +317,8 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: BarisMenu(
                 ikon: Icons.shield_outlined,
-                warnaLatar: const Color(0xFFEDE9FE),
-                warnaIkon: WarnaAplikasi.ungu,
+                warnaLatar: const Color(0xFFEFE6D0),
+                warnaIkon: WarnaAplikasi.emas,
                 judul: 'Keamanan Akun',
                 keterangan: _demo
                     ? 'Status akun demo'

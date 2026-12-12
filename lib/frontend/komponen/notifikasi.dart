@@ -18,7 +18,7 @@ Future<void> popupSukses(
     context: context,
     barrierDismissible: false,
     builder: (_) => AlertDialog(
-      icon: const Icon(Icons.check_circle, color: Colors.green, size: 48),
+      icon: const Icon(Icons.check_circle, color: Color(0xFF5B8C5A), size: 48),
       title: Text(judul, textAlign: TextAlign.center),
       content: pesan.isEmpty
           ? null
@@ -46,7 +46,7 @@ Future<void> popupGagal(
     context: context,
     barrierDismissible: false,
     builder: (_) => AlertDialog(
-      icon: const Icon(Icons.cancel, color: Colors.red, size: 48),
+      icon: const Icon(Icons.cancel, color: Color(0xFFB5544A), size: 48),
       title: Text(judul, textAlign: TextAlign.center),
       content: pesan.isEmpty
           ? null

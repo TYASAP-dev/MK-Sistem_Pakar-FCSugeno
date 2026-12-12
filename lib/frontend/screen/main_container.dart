@@ -67,7 +67,7 @@ class _ShellUtamaScreenState extends State<ShellUtamaScreen> {
         context: context,
         barrierDismissible: false,
         builder: (konteksDialog) => AlertDialog(
-          icon: const Icon(Icons.wifi_off, color: Colors.red, size: 48),
+          icon: const Icon(Icons.wifi_off, color: Color(0xFFB5544A), size: 48),
           title: const Text('Internet Terputus',
               textAlign: TextAlign.center),
           content: const Text(
@@ -210,7 +210,7 @@ class _NavBarMelayang extends StatelessWidget {
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1F2D50).withValues(alpha: 0.16),
+            color: const Color(0xFF141416).withValues(alpha: 0.16),
             blurRadius: 34,
             offset: const Offset(0, 16),
           ),
@@ -264,7 +264,7 @@ class _TombolNav extends StatelessWidget {
               Icon(
                 ikon,
                 size: 21,
-                color: aktif ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
+                color: aktif ? WarnaAplikasi.noir : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(height: 4),
               Text(
@@ -272,7 +272,7 @@ class _TombolNav extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
-                  color: aktif ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: aktif ? WarnaAplikasi.noir : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

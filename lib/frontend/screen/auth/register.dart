@@ -5,6 +5,7 @@ import '../../../backend/layanan/auth.dart';
 import '../../komponen/notifikasi.dart';
 import '../../../backend/data/validator.dart';
 import '../../komponen/komponen_ui.dart';
+import '../../tema/tema.dart';
 import '../main_container.dart';
 import '../profil/atur_password.dart';
 
@@ -144,7 +145,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: const Icon(Icons.arrow_back, color: WarnaAplikasi.ivory),
                     tooltip: 'Kembali',
                   ),
                   const Padding(
@@ -155,7 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Text(
                           'Buat akun\nbarumu.',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: WarnaAplikasi.ivory,
                             fontSize: 29,
                             height: 1.12,
                             fontWeight: FontWeight.w900,
@@ -167,7 +168,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           'Akun tersimpan online, riwayat konsultasi '
                           'mengikuti akunmu.',
                           style:
-                              TextStyle(color: Colors.white70, height: 1.55),
+                              TextStyle(color: Color(0xFFD8CFBB), height: 1.55),
                         ),
                       ],
                     ),
@@ -285,7 +286,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: Text(
                             _errorSetuju!,
                             style: TextStyle(
-                              color: Colors.red.shade700,
+                              color: Color(0xFFA94438),
                               fontSize: 12,
                             ),
                           ),
@@ -312,7 +313,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             child: const Text(
                               'Masuk',
                               style: TextStyle(
-                                color: Color(0xFF6D28D9),
+                                color: Color(0xFF8A6A24),
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -350,7 +351,7 @@ class _SyaratSandi extends StatelessWidget {
             terpenuhi ? Icons.check_circle : Icons.circle_outlined,
             size: 16,
             color: terpenuhi
-                ? Color(0xFF22C55E)
+                ? Color(0xFF5B8C5A)
                 : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           SizedBox(width: 7),
@@ -359,7 +360,7 @@ class _SyaratSandi extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               color: terpenuhi
-                  ? Color(0xFF15803D)
+                  ? Color(0xFF4A7350)
                   : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -395,7 +396,7 @@ class TombolGoogle extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFDADCE0)),
+                border: Border.all(color: const Color(0xFFE3DDD0)),
               ),
               child: const Text(
                 'G',

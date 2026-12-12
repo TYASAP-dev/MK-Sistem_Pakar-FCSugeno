@@ -24,18 +24,18 @@ const _tim = <_Anggota>[
   _Anggota(
     'Muhammad Aditya Saputra',
     'Lead Developer',
-    [Color(0xFF2563EB), Color(0xFF7C3AED)],
+    [Color(0xFF8A6A24), Color(0xFFB89038)],
     github: 'TYASAP-dev',
   ),
   _Anggota(
     'Maulana Khadafi',
     'Developer',
-    [Color(0xFF0D9488), Color(0xFF2563EB)],
+    [Color(0xFF7A6A3A), Color(0xFF8A6A24)],
   ),
   _Anggota(
     'Muhammad Aldiansyah',
     'Developer',
-    [Color(0xFFDB2777), Color(0xFFF59E0B)],
+    [Color(0xFF9A7B4F), Color(0xFFC9A24B)],
   ),
 ];
 
@@ -72,12 +72,12 @@ class TentangScreen extends StatelessWidget {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
+                          color: WarnaAplikasi.ivory.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: const Icon(
                           Icons.explore_outlined,
-                          color: Colors.white,
+                          color: WarnaAplikasi.ivory,
                           size: 28,
                         ),
                       ),
@@ -89,7 +89,7 @@ class TentangScreen extends StatelessWidget {
                             Text(
                               'ArahMasaDepan',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: WarnaAplikasi.ivory,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: -0.5,
@@ -98,7 +98,7 @@ class TentangScreen extends StatelessWidget {
                             SizedBox(height: 2),
                             Text(
                               'Versi 1.0.0',
-                              style: TextStyle(color: Colors.white70),
+                              style: TextStyle(color: Color(0xFFD8CFBB)),
                             ),
                           ],
                         ),
@@ -110,7 +110,7 @@ class TentangScreen extends StatelessWidget {
                     'Temukan arah masa depanmu. Rekomendasi jalur dan '
                     'jurusan SMA/SMK dengan metode Forward Chaining, '
                     'Fuzzy Sugeno, dan TOPSIS.',
-                    style: TextStyle(color: Colors.white70, height: 1.55),
+                    style: TextStyle(color: Color(0xFFD8CFBB), height: 1.55),
                   ),
                 ],
               ),
@@ -145,7 +145,7 @@ class TentangScreen extends StatelessWidget {
                     child: Text(
                       inisialNama(anggota.nama),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: WarnaAplikasi.noir,
                         fontSize: 19,
                         fontWeight: FontWeight.w900,
                       ),
