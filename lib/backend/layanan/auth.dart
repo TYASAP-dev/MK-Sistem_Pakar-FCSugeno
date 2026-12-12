@@ -293,12 +293,13 @@ class AuthService {
     }
   }
 
-  /// Pindahkan catatan lokal per email (riwayat konsultasi dan path
-  /// foto profil) dari email lama ke email baru setelah ganti email.
+  /// Pindahkan catatan lokal per email (path cache foto profil) dari
+  /// email lama ke email baru setelah ganti email. Riwayat konsultasi
+  /// tidak ikut karena 100% di database, terhubung lewat id akun.
   static Future<void> _pindahKunciLokal(
       String emailLama, String emailBaru) async {
     final prefs = await SharedPreferences.getInstance();
-    for (final awalan in ['riwayat_', 'foto_profil_']) {
+    for (final awalan in ['foto_profil_']) {
       final nilai = prefs.getString('$awalan$emailLama');
       if (nilai != null) {
         await prefs.setString('$awalan$emailBaru', nilai);

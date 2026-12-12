@@ -1,90 +1,136 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../logika/fc/basis_pengetahuan.dart';
 import '../data/model.dart';
+import '../logika/fc/basis_pengetahuan.dart';
+import 'api.dart';
 import 'auth.dart';
 
 // ============================================================================
-// RIWAYAT KONSULTASI PERSISTEN (per akun, di HP)
-// Masalah lama: riwayat cuma disimpan di variabel List di memori
-// (riwayatLokal di app_data.dart), jadi hilang setiap proses aplikasi
-// mati / debug di-stop & run ulang / HP restart.
-// Sekarang setiap hasil konsultasi ditulis ke SharedPreferences:
-// - Kuncinya per akun: riwayat_<email login>, jadi akun A tidak melihat
-//   riwayat akun B, dan logout TIDAK menghapusnya - login lagi dengan
-//   email yang sama, riwayatnya balik lagi.
-// - Yang disimpan kode jurusan + id aturan saja; objek Jurusan/Aturan
-//   dibangun ulang dari basis_pengetahuan.dart saat dimuat.
-// Riwayat hanya hilang kalau data aplikasi dihapus / app di-uninstall.
+// RIWAYAT KONSULTASI 100% DARI DATABASE (Supabase)
+// Riwayat TIDAK lagi disimpan di HP. Halaman Riwayat, Beranda, dan
+// statistik Profil semuanya membaca lewat RPC ambil_riwayat_konsultasi
+// (lihat 13_riwayat_dari_database.sql), jadi:
+// - baris yang dihapus di database ikut hilang di aplikasi,
+// - logout/login dan ganti HP riwayatnya tetap ada,
+// - tidak ada salinan lokal yang bisa basi / tidak sinkron.
+//
+// Salinan lama di SharedPreferences (kunci riwayat_<email> dari versi
+// sebelumnya) dihapus sekali saat muat() pertama kali dipanggil, supaya
+// riwayat lama yang sudah dihapus di database tidak tampil lagi.
+// Session login, tema, dan cache foto profil tetap lokal (bukan riwayat).
 // ============================================================================
 
 class RiwayatService {
-  static String get _kunci {
-    final email =
-        AuthService.penggunaAktif?.email.trim().toLowerCase() ?? 'tamu';
-    return 'riwayat_$email';
+  static bool _salinanLokalSudahDibersihkan = false;
+
+  /// Hapus semua kunci riwayat lokal versi lama (riwayat_<email>).
+  /// Hanya jalan sekali per proses aplikasi; setelah itu tidak ada lagi
+  /// yang menulis kunci tersebut.
+  static Future<void> _bersihkanSalinanLokalLama() async {
+    if (_salinanLokalSudahDibersihkan) return;
+    _salinanLokalSudahDibersihkan = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final kunci in prefs.getKeys().toList()) {
+        if (kunci.startsWith('riwayat_')) {
+          await prefs.remove(kunci);
+        }
+      }
+    } catch (_) {
+      // Gagal membersihkan tidak boleh menggagalkan pemuatan riwayat DB.
+    }
   }
 
-  static Map<String, dynamic> _keJson(HasilKonsultasi h) => {
-        'namaSiswa': h.namaSiswa,
-        'kodeUtama': h.rekomendasiUtama?.kode,
-        'kodeAlternatif': h.alternatif.map((j) => j.kode).toList(),
-        'faktaAkhir': h.faktaAkhir.toList(),
-        'aturanTerpicu': h.aturanTerpicu.map((a) => a.id).toList(),
-        'waktu': h.waktu.toIso8601String(),
-      };
+  static Jurusan? _jurusanDariJson(dynamic mentah) {
+    if (mentah == null) return null;
+    final j = Map<String, dynamic>.from(mentah as Map);
+    // Utamakan data dari database; basis pengetahuan lokal hanya cadangan
+    // kalau ada field kosong.
+    final cadangan = jurusanByKode(j['kode'] ?? '');
+    return Jurusan(
+      kode: j['kode'] ?? cadangan?.kode ?? '',
+      jalur: j['jalur'] ?? cadangan?.jalur ?? '',
+      nama: j['nama'] ?? cadangan?.nama ?? '',
+      rumpun: j['rumpun'] ?? cadangan?.rumpun ?? '',
+      deskripsi: j['deskripsi'] ?? cadangan?.deskripsi ?? '',
+      prospek: j['prospek_karier'] ?? cadangan?.prospek ?? '',
+    );
+  }
 
   static HasilKonsultasi _dariJson(Map<String, dynamic> j) {
-    Jurusan? cariJurusan(dynamic kode) =>
-        kode == null ? null : jurusanByKode(kode as String);
+    final alternatif = <Jurusan>[
+      for (final e in (j['rekomendasi_alternatif'] as List? ?? []))
+        if (_jurusanDariJson(e) != null) _jurusanDariJson(e)!,
+    ];
+    // Kalau tabel alternatif kosong tapi kolom jurusan_alternatif terisi,
+    // pakai itu supaya tampilan tetap lengkap.
+    if (alternatif.isEmpty && j['jurusan_alternatif'] != null) {
+      final alt = _jurusanDariJson(j['jurusan_alternatif']);
+      if (alt != null) alternatif.add(alt);
+    }
     return HasilKonsultasi(
-      namaSiswa: j['namaSiswa'] ?? '',
-      rekomendasiUtama: cariJurusan(j['kodeUtama']),
-      alternatif: [
-        for (final k in (j['kodeAlternatif'] as List? ?? []))
-          if (cariJurusan(k) != null) cariJurusan(k)!,
-      ],
+      namaSiswa: j['nama_siswa'] ?? '',
+      rekomendasiUtama: _jurusanDariJson(j['jurusan_utama']),
+      alternatif: alternatif,
       faktaAkhir: {
-        for (final f in (j['faktaAkhir'] as List? ?? [])) f as String,
+        for (final e in (j['fakta'] as List? ?? []))
+          (e as Map)['kode'] as String,
       },
       aturanTerpicu: [
-        for (final id in (j['aturanTerpicu'] as List? ?? []))
+        for (final e in (j['aturan_terpicu'] as List? ?? []))
           for (final a in daftarAturan)
-            if (a.id == id) a,
+            if (a.id == (e as Map)['kode']) a,
       ],
-      waktu: DateTime.tryParse(j['waktu'] ?? '') ?? DateTime.now(),
+      waktu: DateTime.tryParse(j['dibuat_pada'] ?? '')?.toLocal() ??
+          DateTime.now(),
+      skorSugeno: (j['skor_sugeno'] as num?)?.toDouble(),
+      kategoriSugeno: j['kategori_sugeno'] as String?,
+      peringkatTopsis: [
+        for (final e in (j['peringkat_topsis'] as List? ?? []))
+          PeringkatTopsis(
+            kode: (e as Map)['kode_jurusan'] ?? '',
+            nama: e['nama_jurusan'] ?? '',
+            nilaiVi: (e['nilai_vi'] as num?)?.toDouble() ?? 0,
+            peringkat: (e['peringkat'] as num?)?.toInt() ?? 0,
+          ),
+      ],
     );
   }
 
-  /// Simpan 1 hasil konsultasi baru (paling atas = paling baru).
-  static Future<void> simpan(HasilKonsultasi h) async {
-    // Akun demo tidak menyimpan riwayat sama sekali.
-    if (AuthService.apakahDemo) return;
-    final daftar = await muat();
-    daftar.insert(0, h);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _kunci,
-      jsonEncode(daftar.map(_keJson).toList()),
-    );
-  }
-
-  /// Muat semua riwayat milik akun yang sedang login.
+  /// Muat semua riwayat milik akun yang sedang login, langsung dari
+  /// database (terbaru dulu). Akun demo selalu kosong karena memang
+  /// tidak pernah menyimpan apa pun.
+  ///
+  /// Melempar Exception kalau tidak ada internet / server gagal, supaya
+  /// layar bisa menampilkan pesan jujur + tombol coba lagi, bukan
+  /// berpura-pura riwayatnya kosong.
   static Future<List<HasilKonsultasi>> muat() async {
-    // Akun demo selalu kosong, termasuk sisa data demo lama.
+    await _bersihkanSalinanLokalLama();
     if (AuthService.apakahDemo) return [];
-    final prefs = await SharedPreferences.getInstance();
-    final mentah = prefs.getString(_kunci);
-    if (mentah == null) return [];
-    try {
-      return [
-        for (final e in jsonDecode(mentah) as List)
-          _dariJson(e as Map<String, dynamic>),
-      ];
-    } catch (_) {
-      return [];
+    final idPengguna = AuthService.penggunaAktif?.id;
+    if (idPengguna == null) return [];
+
+    final res = await http
+        .post(
+          Uri.parse(
+              '${ApiService.supabaseUrl}/rest/v1/rpc/ambil_riwayat_konsultasi'),
+          headers: {
+            'apikey': ApiService.supabaseAnonKey,
+            'Authorization': 'Bearer ${ApiService.supabaseAnonKey}',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'p_id_pengguna': idPengguna}),
+        )
+        .timeout(const Duration(seconds: 8));
+    if (res.statusCode >= 300) {
+      throw Exception('HTTP ${res.statusCode}');
     }
+    final List data = jsonDecode(res.body);
+    return [
+      for (final e in data) _dariJson(e as Map<String, dynamic>),
+    ];
   }
 }

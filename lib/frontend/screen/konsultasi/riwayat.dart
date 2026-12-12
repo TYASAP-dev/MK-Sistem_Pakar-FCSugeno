@@ -9,12 +9,15 @@ import 'hasil_konsultasi.dart';
 
 // ============================================================================
 // RIWAYAT KONSULTASI (tampilan mockup: kartu-kartu)
-// Data dimuat dari RiwayatService per akun (persisten, tidak hilang
-// setelah logout). Ketuk kartu untuk membuka kembali Hasilnya.
-// Tujuan file: lib/screens/riwayat_screen.dart (menimpa yang lama)
+// Data dimuat LANGSUNG dari database lewat RiwayatService.muat()
+// (RPC ambil_riwayat_konsultasi). Tidak ada salinan lokal: baris yang
+// dihapus di database ikut hilang di sini setelah refresh / buka ulang
+// tab. Tarik ke bawah untuk memuat ulang. Ketuk kartu untuk membuka
+// kembali Hasilnya.
+// Tujuan file: lib/frontend/screen/konsultasi/riwayat.dart
 // ============================================================================
 
-class RiwayatScreen extends StatelessWidget {
+class RiwayatScreen extends StatefulWidget {
   final ValueChanged<HasilKonsultasi>? onTampilkanHasil;
   final VoidCallback? onMulaiKonsultasi;
 
@@ -29,6 +32,30 @@ class RiwayatScreen extends StatelessWidget {
     this.onMulaiKonsultasi,
     this.sebagaiHalaman = false,
   });
+
+  @override
+  State<RiwayatScreen> createState() => _RiwayatScreenState();
+}
+
+class _RiwayatScreenState extends State<RiwayatScreen> {
+  late Future<List<HasilKonsultasi>> _muatan;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatan = RiwayatService.muat();
+  }
+
+  Future<void> _muatUlang() async {
+    setState(() {
+      _muatan = RiwayatService.muat();
+    });
+    try {
+      await _muatan;
+    } catch (_) {
+      // Error ditampilkan FutureBuilder sebagai kartu coba lagi.
+    }
+  }
 
   static const _namaBulan = [
     'Jan',
@@ -51,8 +78,8 @@ class RiwayatScreen extends StatelessWidget {
       '${w.minute.toString().padLeft(2, '0')} WIB';
 
   void _bukaHasil(BuildContext context, HasilKonsultasi hasil) {
-    if (onTampilkanHasil != null) {
-      onTampilkanHasil!(hasil);
+    if (widget.onTampilkanHasil != null) {
+      widget.onTampilkanHasil!(hasil);
     } else {
       Navigator.push(
         context,
@@ -64,18 +91,21 @@ class RiwayatScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: sebagaiHalaman
+      appBar: widget.sebagaiHalaman
           ? AppBar(title: const Text('Riwayat Saya'))
           : null,
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<List<HasilKonsultasi>>(
-          future: RiwayatService.muat(),
+          future: _muatan,
           builder: (context, snapshot) {
             final daftar = snapshot.data ?? [];
-            return ListView(
+            return RefreshIndicator(
+              onRefresh: _muatUlang,
+              child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                    20, 22, 20, sebagaiHalaman ? 30 : 110),
+                    20, 22, 20, widget.sebagaiHalaman ? 30 : 110),
               children: [
                 Row(
                   children: [
@@ -84,7 +114,7 @@ class RiwayatScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Tersimpan per akun',
+                            'Tersimpan di database',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                               fontSize: 12,
@@ -109,6 +139,45 @@ class RiwayatScreen extends StatelessWidget {
                 if (snapshot.connectionState != ConnectionState.done)
                   const KartuPutih(
                     child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (snapshot.hasError)
+                  KartuPutih(
+                    child: Column(
+                      children: [
+                        const IkonKotak(
+                          ikon: Icons.cloud_off_outlined,
+                          warnaLatar: Color(0xFFFCE7F3),
+                          warnaIkon: WarnaAplikasi.pink,
+                          ukuran: 56,
+                        ),
+                        SizedBox(height: 14),
+                        Text(
+                          'Riwayat gagal dimuat',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Riwayat tersimpan di database, jadi butuh '
+                              'internet untuk menampilkannya. Periksa '
+                              'koneksimu, lalu coba lagi.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            height: 1.55,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TombolGradasi(
+                          teks: 'Coba Lagi',
+                          ikon: Icons.refresh,
+                          onPressed: _muatUlang,
+                        ),
+                      ],
+                    ),
                   )
                 else if (daftar.isEmpty)
                   KartuPutih(
@@ -138,20 +207,21 @@ class RiwayatScreen extends StatelessWidget {
                                   'konsultasi tidak disimpan. Daftar dan '
                                   'login dengan akunmu supaya riwayat '
                                   'tersimpan.'
-                              : 'Hasil konsultasimu akan tersimpan di sini '
-                                  'dan tidak hilang setelah logout.',
+                              : 'Hasil konsultasimu tersimpan di database '
+                                  'dan tampil di sini, tidak hilang '
+                                  'setelah logout atau ganti HP.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.55,
                           ),
                         ),
-                        if (onMulaiKonsultasi != null) ...[
+                        if (widget.onMulaiKonsultasi != null) ...[
                           const SizedBox(height: 16),
                           TombolGradasi(
                             teks: 'Mulai Konsultasi',
                             ikon: Icons.explore_outlined,
-                            onPressed: onMulaiKonsultasi,
+                            onPressed: widget.onMulaiKonsultasi,
                           ),
                         ],
                       ],
@@ -168,6 +238,7 @@ class RiwayatScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
               ],
+              ),
             );
           },
         ),

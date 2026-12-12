@@ -9,13 +9,14 @@ import '../../komponen/komponen_ui.dart';
 // ============================================================================
 // DASHBOARD / BERANDA (tab pertama shell utama)
 // Sapaan + avatar foto profil, kartu rekomendasi terakhir dari riwayat
-// lokal akun, menu grid, dan profil kekuatan dari fakta hasil terakhir.
+// di DATABASE akun ini, menu grid, dan profil kekuatan dari fakta hasil
+// terakhir. Tidak ada riwayat lokal.
 // Semua angka/isi berasal dari data nyata riwayat akun ini; kalau belum
 // ada konsultasi, yang tampil ajakan mulai, bukan data contoh.
 // Tujuan file: lib/screens/home_screen.dart (menimpa yang lama)
 // ============================================================================
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onPindahTab;
   final ValueChanged<HasilKonsultasi>? onTampilkanHasil;
 
@@ -24,6 +25,21 @@ class HomeScreen extends StatelessWidget {
     this.onPindahTab,
     this.onTampilkanHasil,
   });
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // Dimuat sekali per kunjungan tab (key dari main_container berubah
+  // tiap pindah tab), langsung dari database.
+  late final Future<List<HasilKonsultasi>> _muatanRiwayat;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatanRiwayat = RiwayatService.muat();
+  }
 
   static const _labelKekuatan = <String, String>{
     'SAINS_KUAT': 'Kekuatan Sains',
@@ -51,7 +67,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<List<HasilKonsultasi>>(
-          future: RiwayatService.muat(),
+          future: _muatanRiwayat,
           builder: (context, snapshot) {
             final daftar = snapshot.data ?? [];
             final terakhir = daftar.isEmpty ? null : daftar.first;
@@ -61,7 +77,7 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: () => onPindahTab?.call(4),
+                      onTap: () => widget.onPindahTab?.call(4),
                       child: const AvatarProfil(ukuran: 54),
                     ),
                     SizedBox(width: 13),
@@ -127,15 +143,26 @@ class HomeScreen extends StatelessWidget {
                   const KartuPutih(
                     child: Center(child: CircularProgressIndicator()),
                   )
+                else if (snapshot.hasError)
+                  KartuPutih(
+                    child: Text(
+                      'Rekomendasi terakhir gagal dimuat dari database. '
+                      'Periksa koneksi internetmu, lalu buka tab ini lagi.',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        height: 1.55,
+                      ),
+                    ),
+                  )
                 else if (terakhir == null)
                   _KartuAjakanKonsultasi(
-                    onMulai: () => onPindahTab?.call(2),
+                    onMulai: () => widget.onPindahTab?.call(2),
                   )
                 else
                   _KartuRekomendasiTerakhir(
                     hasil: terakhir,
-                    onLihat: () => onTampilkanHasil?.call(terakhir),
-                    onKonsultasiLagi: () => onPindahTab?.call(2),
+                    onLihat: () => widget.onTampilkanHasil?.call(terakhir),
+                    onKonsultasiLagi: () => widget.onPindahTab?.call(2),
                   ),
                 SizedBox(height: 24),
                 Text(
@@ -161,7 +188,7 @@ class HomeScreen extends StatelessWidget {
                       warnaIkon: WarnaAplikasi.biru,
                       judul: 'Konsultasi',
                       keterangan: 'Nilai, minat, dan orientasi karier.',
-                      onTap: () => onPindahTab?.call(2),
+                      onTap: () => widget.onPindahTab?.call(2),
                     ),
                     _MenuDashboard(
                       ikon: Icons.menu_book_outlined,
@@ -169,7 +196,7 @@ class HomeScreen extends StatelessWidget {
                       warnaIkon: WarnaAplikasi.ungu,
                       judul: 'Jelajahi Jurusan',
                       keterangan: '7 pilihan SMA dan SMK.',
-                      onTap: () => onPindahTab?.call(1),
+                      onTap: () => widget.onPindahTab?.call(1),
                     ),
                     _MenuDashboard(
                       ikon: Icons.history,
@@ -178,8 +205,8 @@ class HomeScreen extends StatelessWidget {
                       judul: 'Riwayat',
                       keterangan: daftar.isEmpty
                           ? 'Belum ada hasil konsultasi.'
-                          : '${daftar.length} hasil tersimpan per akun.',
-                      onTap: () => onPindahTab?.call(3),
+                          : '${daftar.length} hasil tersimpan di database.',
+                      onTap: () => widget.onPindahTab?.call(3),
                     ),
                     _MenuDashboard(
                       ikon: Icons.person_outline,
@@ -187,7 +214,7 @@ class HomeScreen extends StatelessWidget {
                       warnaIkon: WarnaAplikasi.teal,
                       judul: 'Profil Saya',
                       keterangan: 'Foto dan data akunmu.',
-                      onTap: () => onPindahTab?.call(4),
+                      onTap: () => widget.onPindahTab?.call(4),
                     ),
                   ],
                 ),

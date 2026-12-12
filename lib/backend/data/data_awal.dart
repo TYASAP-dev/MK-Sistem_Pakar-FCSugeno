@@ -1,12 +1,8 @@
-import 'model.dart';
-
 // ============================================================================
-// DATA BERSAMA APLIKASI: riwayat lokal + konstanta judul & kelompok
+// DATA BERSAMA APLIKASI: konstanta judul & kelompok
+// Riwayat konsultasi TIDAK disimpan di sini / di HP sama sekali:
+// semuanya dibaca dari database lewat RiwayatService.muat().
 // ============================================================================
-
-// Riwayat konsultasi selama aplikasi berjalan (versi sederhana).
-// Versi lanjutan: ambil dari API get_riwayat.php.
-final List<HasilKonsultasi> riwayatLokal = [];
 
 const String judulSkripsi =
     'Implementasi Metode Forward Chaining pada Sistem Pakar Rekomendasi '

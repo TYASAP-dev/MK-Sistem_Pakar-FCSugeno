@@ -7,7 +7,6 @@ import '../../../backend/logika/topsis/mesin_topsis.dart';
 import '../../../backend/data/model.dart';
 import '../../../backend/layanan/api.dart';
 import '../../../backend/layanan/auth.dart';
-import '../../../backend/layanan/riwayat.dart';
 import '../../komponen/notifikasi.dart';
 import '../../tema/tema.dart';
 import '../../../backend/data/validator.dart';
@@ -19,8 +18,10 @@ import 'hasil_konsultasi.dart';
 // Logika dipertahankan persis dari versi sebelumnya:
 // nilai rapor teks tervalidasi 0-100, slider minat teori/praktik,
 // dropdown mapel favorit/hobi/orientasi, proses Forward Chaining,
-// simpan riwayat lokal per akun, simpan online via RPC dengan
-// penggunaId, popup sukses/gagal, lalu tampil Hasil.
+// simpan hasil HANYA ke database via RPC simpan_konsultasi (tidak ada
+// riwayat lokal), popup sukses/gagal, lalu tampil Hasil. Kalau simpan
+// ke database gagal (offline), pengguna diberi tahu jujur bahwa hasil
+// tidak tersimpan; hasil tetap ditampilkan.
 // Di dalam shell utama, Hasil ditampilkan lewat callback onHasil supaya
 // nav bar dan tab tidak tertumpuk route.
 // Tujuan file: lib/screens/konsultasi_screen.dart (menimpa yang lama)
@@ -172,29 +173,40 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       peringkatTopsis: hitungTopsis(_input),
     );
     final demo = AuthService.apakahDemo;
-    var tersimpanOnline = false;
+    var tersimpanDiDatabase = false;
     if (!demo) {
-      // Simpan persisten per akun (bukan lagi cuma di memori).
-      await RiwayatService.simpan(hasil);
-      // Simpan online ke Supabase lewat RPC. Kalau gagal (offline),
-      // abaikan saja - hasil tetap tampil dan riwayat lokal tetap ada.
-      tersimpanOnline = true;
+      // Satu-satunya penyimpanan: database Supabase lewat RPC.
+      // Tidak ada lagi riwayat lokal di HP.
       try {
         await ApiService.simpanHasil(hasil,
             penggunaId: AuthService.penggunaAktif?.id, input: _input);
+        tersimpanDiDatabase = true;
       } catch (_) {
-        tersimpanOnline = false;
+        tersimpanDiDatabase = false;
       }
     }
     // Akun demo: hasil hanya ditampilkan, tidak disimpan ke mana pun.
     if (!mounted) return;
     setState(() => _sedangProses = false);
-    // Popup dulu: konsultasi berhasil diproses. Ke Hasil setelah tekan OK.
-    await popupSukses(
-      context,
-      judul: 'Konsultasi Berhasil',
-      pesan: '',
-    );
+    if (!demo && !tersimpanDiDatabase) {
+      // Jujur ke pengguna: hasil tampil, tapi TIDAK tersimpan karena
+      // gagal terhubung ke database. Konsultasi ulang saat online
+      // supaya masuk riwayat.
+      await popupGagal(
+        context,
+        judul: 'Tidak Tersimpan',
+        pesan: 'Hasil konsultasi tidak tersimpan ke database. '
+            'Pastikan terhubung ke internet, lalu konsultasi lagi '
+            'supaya masuk riwayat.',
+      );
+    } else {
+      // Popup dulu: konsultasi berhasil diproses. Ke Hasil setelah OK.
+      await popupSukses(
+        context,
+        judul: 'Konsultasi Berhasil',
+        pesan: '',
+      );
+    }
     if (!mounted) return;
     if (widget.onHasil != null) {
       widget.onHasil!(hasil);

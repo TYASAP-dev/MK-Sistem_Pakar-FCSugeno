@@ -14,7 +14,7 @@ import '../info/about_group.dart';
 // ============================================================================
 // PROFIL PENGGUNA (tampilan mockup)
 // Foto profil besar, nama/email/nomor HP dari akun aktif, statistik nyata
-// dari riwayat lokal akun ini, menu Edit Profil, Riwayat Saya,
+// dari riwayat di DATABASE akun ini, menu Edit Profil, Riwayat Saya,
 // Keamanan Akun, Tentang Kelompok, dan Keluar (popup logout lama tetap).
 // Tujuan file: lib/screens/profil_screen.dart (file baru)
 // ============================================================================
@@ -30,6 +30,15 @@ class ProfilScreen extends StatefulWidget {
 
 class _ProfilScreenState extends State<ProfilScreen> {
   int _penandaFoto = 0;
+
+  // Statistik dari database; dimuat sekali per kunjungan tab.
+  late final Future<List<HasilKonsultasi>> _muatanRiwayat;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatanRiwayat = RiwayatService.muat();
+  }
 
   Future<void> _logout() async {
     final yakin = await showDialog<bool>(
@@ -76,7 +85,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<List<HasilKonsultasi>>(
-          future: RiwayatService.muat(),
+          future: _muatanRiwayat,
           builder: (context, snapshot) {
             final daftar = snapshot.data ?? [];
             final berhasil =
@@ -106,11 +115,11 @@ class _ProfilScreenState extends State<ProfilScreen> {
                   child: Row(
                     children: [
                       _Statistik(
-                        nilai: '${daftar.length}',
+                        nilai: snapshot.hasError ? '-' : '${daftar.length}',
                         label: 'Konsultasi',
                       ),
                       _Statistik(
-                        nilai: '$berhasil',
+                        nilai: snapshot.hasError ? '-' : '$berhasil',
                         label: 'Ada Rekomendasi',
                       ),
                       _Statistik(
